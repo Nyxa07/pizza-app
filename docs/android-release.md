@@ -176,6 +176,19 @@ GitHub prerelease tagged `dev-<run number>`. The repository is public, so the
 asset downloads from a phone browser without authentication. Only the five most
 recent `dev-*` releases are kept.
 
+The same workflow builds the release AAB on request, for a machine without the
+Android toolchain. Dispatch it with the `artifact` input set to `release-aab`:
+
+```bash
+gh workflow run ci.yml --ref <branch> -f artifact=release-aab
+```
+
+Once lint and tests pass, the run executes `make android-bundle-release` and
+attaches `pizza-maker-<versionName>-<versionCode>.aab` as a workflow artifact,
+kept for seven days. Such a run publishes no development prerelease. Download
+the artifact from the run page or with `gh run download <run id>`, then follow
+[Deploy through Google Play](#deploy-through-google-play).
+
 The workflow requires four repository secrets:
 
 | Secret                           | Value                               |
