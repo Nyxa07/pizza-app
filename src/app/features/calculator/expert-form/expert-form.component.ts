@@ -2,15 +2,20 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 
-import { IonSelect, IonSelectOption } from '@ionic/angular/standalone';
-
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChevronDownIcon, LucideAngularModule } from 'lucide-angular';
 import { map, Observable } from 'rxjs';
 
 import type { IMethodPreview } from 'src/app/features/method/interfaces/method-preview.interface';
 import { InfoSheetId } from 'src/app/features/sheets/enums/info-sheet-id.enum';
+import { InfoSheetButtonComponent } from 'src/app/features/sheets/info-sheet-button/info-sheet-button.component';
 import { PizzaType } from 'src/app/features/settings/enums/pizza-type.enum';
 import { NumberPipe } from 'src/app/shared/pipes/number.pipe';
+import { FieldRowComponent } from 'src/app/shared/ui/field-row.component';
+import {
+  SegmentedComponent,
+  type SegmentedOption,
+} from 'src/app/shared/ui/segmented.component';
 
 import { CalculatorPath } from '../enums/calculator-path.enum';
 import { DoughType } from '../enums/dough-type.enum';
@@ -33,7 +38,6 @@ import {
 import { CalculatorCtaComponent } from '../parts/calculator-cta.component';
 import { CalculatorLivebarComponent } from '../parts/calculator-livebar.component';
 import { CalculatorMethodPreviewComponent } from '../parts/calculator-method-preview.component';
-import { CalculatorTileComponent } from '../parts/calculator-tile.component';
 import { CalculatorTimelineComponent } from '../parts/calculator-timeline.component';
 
 /** Fields stepped with a plain `state.update`, on their shared value grid. */
@@ -50,7 +54,7 @@ type SteppableField =
 
 /**
  * Everything the template shows, derived once per Expert Draft emission.
- * Tiles display the engine's effective values and edits write explicit values
+ * Rows display the engine's effective values and edits write explicit values
  * back into the Expert Draft.
  */
 interface ExpertVm {
@@ -71,10 +75,11 @@ interface ExpertVm {
 const POOLISH_RATIO_FALLBACK = 0.3;
 
 /**
- * The Expert path (issue #71, prototype variant D): pinned live result
- * bar, parametric tile grid, fermentation timeline, folded advanced
- * options, dated Method preview and narrative CTA — all reading and writing
- * the Expert Draft through the real engine.
+ * The Expert path (issue #71): the pinned live result banner, then the dough
+ * told in three cards of settings — the pizzas, the dough, its fermentation
+ * and the timeline it draws — the fine tuning folded until asked for, the
+ * dated Method preview and the narrative CTA. All of it reads and writes the
+ * Expert Draft through the real engine.
  */
 @Component({
   selector: 'app-expert-form',
@@ -84,14 +89,15 @@ const POOLISH_RATIO_FALLBACK = 0.3;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AsyncPipe,
-    IonSelect,
-    IonSelectOption,
+    LucideAngularModule,
     TranslatePipe,
     NumberPipe,
+    InfoSheetButtonComponent,
+    FieldRowComponent,
+    SegmentedComponent,
     CalculatorCtaComponent,
     CalculatorLivebarComponent,
     CalculatorMethodPreviewComponent,
-    CalculatorTileComponent,
     CalculatorTimelineComponent,
   ],
 })
@@ -103,18 +109,23 @@ export class ExpertFormComponent {
   private readonly router = inject(Router);
 
   protected readonly InfoSheetId = InfoSheetId;
+  protected readonly ChevronDownIcon = ChevronDownIcon;
 
-  protected readonly doughTypes = Object.values(DoughType).map((type) => ({
-    value: type,
-    label: `calculator.enums.doughTypes.${type}`,
-  }));
+  protected readonly doughTypes: readonly SegmentedOption<DoughType>[] =
+    Object.values(DoughType).map((type) => ({
+      value: type,
+      label: `calculator.enums.doughTypes.${type}`,
+      testId: `dough-type-${type}`,
+    }));
 
-  protected readonly pizzaTypes = Object.values(PizzaType).map((type) => ({
-    value: type,
-    label: `calculator.enums.pizzaTypes.${type}`,
-  }));
+  protected readonly pizzaTypes: readonly SegmentedOption<PizzaType>[] =
+    Object.values(PizzaType).map((type) => ({
+      value: type,
+      label: `calculator.enums.pizzaTypes.${type}`,
+      testId: `pizza-type-${type}`,
+    }));
 
-  protected readonly yeastTypes = [
+  protected readonly yeastTypes: readonly SegmentedOption<YeastType>[] = [
     {
       value: YeastType.DRY_ACTIVE,
       label: 'calculator.enums.yeastTypes.dryActive',
@@ -180,24 +191,26 @@ export class ExpertFormComponent {
       : values[0] < current;
   }
 
-  protected onDoughType(event: Event): void {
-    this.state.update({
-      doughType: (event as CustomEvent<{ value: DoughType }>).detail.value,
-    });
+  protected onDoughType(doughType: DoughType | null): void {
+    if (doughType) {
+      this.state.update({ doughType });
+    }
   }
 
-  protected onYeastType(event: Event): void {
-    this.state.update({
-      yeastType: (event as CustomEvent<{ value: YeastType }>).detail.value,
-    });
+  protected onYeastType(yeastType: YeastType | null): void {
+    if (yeastType) {
+      this.state.update({ yeastType });
+    }
   }
 
   /**
    * Changing the style re-seats the ball weight inside the new style: a 340 g
    * Neapolitan becomes a 210 g Roman rather than a pizza the style never makes.
    */
-  protected onPizzaType(vm: ExpertVm, event: Event): void {
-    const pizzaType = (event as CustomEvent<{ value: PizzaType }>).detail.value;
+  protected onPizzaType(vm: ExpertVm, pizzaType: PizzaType | null): void {
+    if (!pizzaType) {
+      return;
+    }
     this.state.update({
       pizzaType,
       pizzaWeight: clampWeight(pizzaType, vm.facts.ballWeight),
@@ -228,7 +241,7 @@ export class ExpertFormComponent {
     };
   }
 
-  /** The grid a tile steps through — only the weight depends on the style. */
+  /** The grid a row steps through — only the weight depends on the style. */
   private optionsFor(
     vm: ExpertVm,
     field: SteppableField | 'rtRestTime' | 'coldRestTime',
@@ -238,7 +251,7 @@ export class ExpertFormComponent {
       : EXPERT_FIELD_OPTIONS[field];
   }
 
-  /** What the tile currently shows — the engine's effective value. */
+  /** What the row currently shows — the engine's effective value. */
   private effectiveValue(vm: ExpertVm, field: SteppableField): number {
     switch (field) {
       case 'pizzaWeight':

@@ -5,6 +5,13 @@
     "intermediate": "Intermédiaire",
     "expert": "Expert"
   },
+  "sections": {
+    "pizzas": "Les pizzas",
+    "dough": "La pâte",
+    "fermentation": "La fermentation",
+    "time": "Le temps",
+    "fineTuning": "Réglages fins"
+  },
   "shared": {
     "tiles": {
       "increase": "Augmenter",
@@ -25,30 +32,33 @@
       }
     },
     "livebar": {
-      "split": "{flour}\u00a0g\u00a0Farine · {water}\u00a0g\u00a0Eau · {salt}\u00a0g\u00a0Sel · {yeast}\u00a0g\u00a0Levure"
+      "total": "Pâte totale"
     },
-    "cta": "Commencer — prêt {day} à {time}"
+    "cta": {
+      "action": "Commencer la Méthode",
+      "ready": "Prête {day} à {time}"
+    }
   },
   "expert": {
     "tiles": {
       "balls": "Pâtons",
-      "weight": "Poids",
+      "weight": "Poids du pâton",
       "hydration": "Hydratation",
       "poolishRatio": "Ratio poolish",
-      "ambientRest": "Ambiante",
-      "coldRest": "Froid",
+      "ambientRest": "Repos à l'ambiante",
+      "coldRest": "Repos au froid",
       "temperature": "Température",
       "pizzaType": "Type de pizza",
       "doughType": "Type de pâte",
       "yeast": "Levure",
       "salt": "Sel",
-      "flourStrength": "Farine (W)",
+      "flourStrength": "Force de la farine (W)",
       "oliveOil": "Huile d'olive",
       "honey": "Miel"
     },
     "sizeCaption": "≈\u00a0{size}\u00a0cm",
     "advanced": {
-      "summary": "Avancé — sel {salt}\u00a0% · W\u00a0{w} · huile {oil}\u00a0% · miel {honey}\u00a0%"
+      "summary": "Sel {salt}\u00a0% · W\u00a0{w} · huile {oil}\u00a0% · miel {honey}\u00a0%"
     }
   },
   "intermediate": {
@@ -64,6 +74,7 @@
     "hints": {
       "pizzaType": "Le style décide de l'hydratation, de l'huile et des tailles proposées."
     },
+    "sizeCaption": "Pâton de {weight}\u00a0g",
     "readOnly": {
       "title": "Ce que nous avons décidé pour vous",
       "ballWeight": "Poids du pâton",

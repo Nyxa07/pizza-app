@@ -1,35 +1,45 @@
 :host {
-  display: block;
-  padding-bottom: 24px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
-.progress-copy {
-  margin-bottom: 6px;
-  color: var(--ink-2);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
+// One dash per question; the accent fills them as the answers come in.
 .progress-track {
-  height: 3px;
+  --gap: 4px;
+  --dash: calc((100% - (var(--steps) - 1) * var(--gap)) / var(--steps));
+
+  height: 4px;
   overflow: hidden;
   background: var(--surface-sunken);
-  border-radius: var(--radius-full);
+  // The mask only cuts the track into dashes: what it is painted with never
+  // shows, whatever the appearance.
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--gap))
+  );
 
   span {
     display: block;
     height: 100%;
     background: var(--accent);
-    border-radius: inherit;
-    transition: width 180ms ease;
+    transition: width 0.4s var(--ease);
   }
 }
 
+.progress-copy {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .question {
-  min-height: min(500px, calc(100dvh - 290px));
-  padding: clamp(28px, 7vh, 64px) 0 24px;
+  flex: 1;
+  padding: clamp(24px, 6vh, 56px) 0 24px;
 }
 
 .eyebrow {
@@ -41,22 +51,25 @@ h1 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-voice);
-  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-size: clamp(1.9rem, 8.5vw, 2.6rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.025em;
+  // Never leaves a lone « ? » on the last line.
+  text-wrap: balance;
 }
 
 .description {
   max-width: 520px;
-  margin: 12px 0 28px;
+  margin: 14px 0 28px;
   color: var(--ink-2);
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   line-height: 1.5;
 }
 
 @media (min-width: 720px) {
   :host {
+    width: 100%;
     max-width: 720px;
     margin: 0 auto;
   }

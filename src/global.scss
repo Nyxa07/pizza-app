@@ -70,7 +70,8 @@ ion-card-title {
 
 ion-title {
   font-weight: 600;
-  font-size: 1.15rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
 }
 
 ion-card-title {
@@ -86,16 +87,31 @@ ion-card-subtitle {
   font-size: 0.65rem;
 }
 
-// Section headers: italic serif voice (prototype variant D)
-ion-list-header {
-  --background: transparent;
+// Section headers: the italic serif voice names every group of a screen —
+// a card of settings, a list, a block of the Method.
+ion-list-header,
+.section-title {
   font-family: var(--font-voice);
   font-style: italic;
   font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--ink-2);
-  text-transform: none;
+  font-size: 1.05rem;
   letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+ion-list-header {
+  --background: transparent;
+  min-height: 0;
+  padding: 0 4px;
+  margin: 26px 0 10px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 26px 4px 10px;
 }
 
 // Accent eyebrow above editorial headings — the single microcopy voice
@@ -103,7 +119,7 @@ ion-list-header {
   color: var(--accent);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -113,25 +129,28 @@ ion-list-header {
   margin: 8px 0 24px;
 
   .eyebrow {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
   }
 
   h1 {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     color: var(--ink);
-    font-size: clamp(1.75rem, 7vw, 2.5rem);
-    line-height: 1.05;
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
 
   .lead {
     color: var(--ink-2);
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     line-height: 1.5;
   }
 }
 
 // ============================================
-// SURFACES — cards and lists on hairline borders
+// SURFACES — soft cards lifted off the paper
 // ============================================
 
 ion-card {
@@ -155,6 +174,44 @@ ion-item {
   --border-color: var(--hairline);
 }
 
+// A group of settings: one card, one `app-field-row` per line. Every form of
+// the app — the three calculator paths, the settings, the share sheet — is
+// built from this single block.
+.field-group {
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+// A row of a group that leads somewhere else rather than setting something.
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 12px 16px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 550;
+  text-decoration: none;
+
+  i-lucide {
+    flex: none;
+    color: var(--ink-3);
+  }
+}
+
+// A line of quiet guidance under a group.
+.field-note {
+  margin: 10px 4px 0;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 // ============================================
 // CHROME — toolbar and tab bar fused with the background
 // ============================================
@@ -163,24 +220,58 @@ ion-toolbar {
   --background: var(--bg);
   --color: var(--ink);
   --border-width: 0;
+  --min-height: 60px;
+}
+
+// The header is part of the page, not a bar laid over it.
+ion-header.header-md,
+ion-header.header-ios {
+  box-shadow: none;
 }
 
 ion-header::after {
   display: none;
 }
 
+ion-toolbar ion-buttons ion-button,
+ion-back-button {
+  --color: var(--ink-2);
+  --border-radius: var(--radius-full);
+}
+
 ion-tab-bar {
   --background: var(--bg);
   --border: none;
+  height: 66px;
   border-top: 1px solid var(--hairline);
 }
 
 ion-tab-button {
-  --color: var(--ink-3);
-  --color-selected: var(--accent);
+  --color: var(--ink-2);
+  --color-selected: var(--ink);
+  --ripple-color: transparent;
   font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+
+  // The selected tab is told by a soft pill behind its icon: a mark with a
+  // shape, not just a change of color.
+  .tab-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 30px;
+    margin-bottom: 4px;
+    border-radius: var(--radius-full);
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+
+  &.tab-selected .tab-icon {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
 }
 
 // ============================================
@@ -188,21 +279,22 @@ ion-tab-button {
 // ============================================
 
 ion-button {
-  --border-radius: var(--radius-s);
+  --border-radius: var(--radius-full);
   --box-shadow: none;
+  font-weight: 600;
   text-transform: none;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
-ion-select,
+ion-button[expand="block"] {
+  min-height: 52px;
+  margin-inline: 0;
+  font-size: 1rem;
+}
+
 ion-input,
 ion-textarea {
   --background: transparent;
-}
-
-ion-select::part(icon) {
-  color: var(--ink-3);
-  opacity: 1;
 }
 
 ion-toggle {
@@ -210,6 +302,33 @@ ion-toggle {
   --track-background-checked: var(--accent);
   --handle-background: var(--surface);
   --handle-background-checked: var(--on-accent);
+  --handle-box-shadow: var(--shadow-control);
+}
+
+// A text field of the app: its name above, a sunken well to type in, and the
+// accent ring once it holds the focus.
+.text-field {
+  display: block;
+
+  .text-field__label {
+    display: block;
+    margin: 0 4px 8px;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  ion-input {
+    --background: var(--surface-sunken);
+    --border-radius: var(--radius-m);
+    --border-color: transparent;
+    --highlight-color-focused: var(--accent);
+    --highlight-color-invalid: var(--ion-color-danger);
+    --padding-start: 16px;
+    --padding-end: 16px;
+    min-height: 54px;
+    font-size: 1.05rem;
+  }
 }
 
 // ============================================
@@ -244,15 +363,101 @@ ion-modal {
   --border-radius: var(--radius-l);
 
   &::part(content) {
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-float);
   }
+
+  &::part(handle) {
+    width: 40px;
+    background: var(--ink-3);
+  }
+
+  // A modal title shares its bar with two worded actions: a size down from
+  // the page titles, so it is read whole rather than cut.
+  ion-title {
+    padding-inline: 8px;
+    font-size: 1.1rem;
+  }
+}
+
+// Alerts, action sheets and toasts speak the same voice as the screens that
+// raise them: paper ground, serif title, pill actions.
+ion-alert {
+  --background: var(--surface);
+  --max-width: 320px;
+
+  .alert-wrapper {
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-float);
+  }
+
+  .alert-title {
+    color: var(--ink);
+    font-family: var(--font-voice);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .alert-message {
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .alert-button {
+    border-radius: var(--radius-full);
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .alert-input {
+    border-bottom-color: var(--hairline);
+    color: var(--ink);
+  }
+}
+
+ion-action-sheet {
+  --background: var(--surface);
+  --color: var(--ink);
+  --button-color: var(--ink);
+
+  .action-sheet-group {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+  }
+
+  .action-sheet-title {
+    color: var(--ink-2);
+    font-family: var(--font-voice);
+    font-style: italic;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .action-sheet-button {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .action-sheet-destructive {
+    color: var(--ion-color-danger);
+  }
+}
+
+ion-toast {
+  --background: var(--ink);
+  --color: var(--bg);
+  --border-radius: var(--radius-full);
+  --box-shadow: var(--shadow-float);
+  font-weight: 600;
+  text-align: center;
 }
 
 // ============================================
 // INTERACTION STATES — one shared feedback language
 // ============================================
 // Ionic controls keep their own states; these rules cover the app's
-// custom buttons (choices, pills, counters, CTAs, tile steppers).
+// custom buttons (choices, pills, counters, CTAs).
 
 button:focus-visible,
 a:focus-visible,
@@ -267,22 +472,11 @@ summary:focus-visible {
 .method-cta,
 .step-navigation button {
   transition:
-    transform 0.08s ease,
-    border-color 0.15s ease,
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .choice:hover,
-  .pill:hover:not(:disabled),
-  .counter-button:hover:not(:disabled) {
-    border-color: var(--ink-3);
-  }
-
-  .step-navigation .back:hover:not(:disabled) {
-    color: var(--ink);
-  }
+    transform 0.12s var(--ease),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
 }
 
 .choice:active,
@@ -290,11 +484,68 @@ summary:focus-visible {
 .counter-button:active:not(:disabled),
 .method-cta:active,
 .step-navigation button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+// A plain-language answer: a card naming a choice and what it gives, with the
+// mark of a radio on its right. Shared by the Guided and Intermediate paths.
+.choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 52px 16px 18px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  strong {
+    font-family: var(--font-voice);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  span {
+    color: var(--ink-2);
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+
+  // The radio mark: an empty ring, filled by the accent once chosen.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ink-3);
+    border-radius: var(--radius-full);
+    transform: translateY(-50%);
+    transition:
+      border-color 0.2s ease,
+      border-width 0.2s var(--ease);
+  }
+
+  &.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+
+    &::after {
+      border-width: 6px;
+      border-color: var(--accent);
+    }
+  }
 }
 
 // ============================================
-// FACT GRID — hairline-separated summary cells
+// FACT GRID — the figures of a dough, one soft cell each
 // ============================================
 
 // A cell has to hold a term and, sometimes, the ⓘ that explains it — a pair
@@ -305,20 +556,19 @@ summary:focus-visible {
 .fact-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-m);
-  background: var(--hairline);
-  box-shadow: var(--shadow);
+  gap: 8px;
+  margin: 0;
 
   > div {
-    padding: 14px;
+    padding: 13px 16px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-m);
     background: var(--surface);
+    box-shadow: var(--shadow);
   }
 
-  // An odd number of facts would otherwise leave the last cell empty, showing
-  // the hairline background through the grid (#104).
+  // An odd number of facts would otherwise leave a hole beside the last one
+  // (#104).
   > div:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
@@ -328,15 +578,63 @@ summary:focus-visible {
     flex-wrap: wrap;
     align-items: center;
     column-gap: 2px;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     color: var(--ink-2);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 
     // The info button is taller than this line; let it overlap rather than
     // push the value down.
     app-info-sheet-button {
-      margin: -8px 0;
+      margin: -10px 0;
+    }
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-voice);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
+// ============================================
+// LEDGER — a term, a dotted leader, its figure
+// ============================================
+// The way a menu prices its dishes: the eye runs along the dots from the name
+// to the number. Used wherever figures are read rather than set.
+.ledger {
+  margin: 0;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    padding: 6px 0;
+  }
+
+  dt {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    min-width: 0;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+
+    &::after {
+      content: "";
+      flex: 1;
+      min-width: 16px;
+      margin: 0 8px;
+      border-bottom: 2px dotted var(--hairline);
+    }
+
+    app-info-sheet-button {
+      align-self: center;
+      margin: -10px 0;
     }
   }
 
@@ -344,95 +642,8 @@ summary:focus-visible {
     margin: 0;
     color: var(--ink);
     font-weight: 650;
-  }
-}
-
-// ============================================
-// CALCULATOR SHELL — shared by every calculator path
-// ============================================
-// The pinned live result bar, the dated CTA and the ± steppers read the same
-// on the Expert and Intermediate screens; they live here so the two can never
-// drift apart (issue #99).
-
-.livebar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 12px;
-  padding: 12px 16px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-m);
-
-  .total {
-    flex-shrink: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
     white-space: nowrap;
   }
-
-  // The split may wrap onto a second line; the non-breaking spaces of its
-  // translation keep each quantity with its ingredient (#104). No ellipsis
-  // here — truncating would drop an ingredient from the reading.
-  .split {
-    min-width: 0;
-    font-size: 0.72rem;
-    text-align: right;
-    color: color-mix(in srgb, currentColor 78%, transparent);
-  }
-}
-
-// Inverted on light (ink on paper) for contrast; a raised surface on dark.
-[data-appearance="dark"] .livebar {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--hairline);
-}
-
-.calculator-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin: 16px 0 0;
-  padding: 15px;
-  border: none;
-  border-radius: var(--radius-m);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  transition:
-    transform 0.08s,
-    filter 0.15s;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      filter: brightness(1.06);
-    }
-  }
-
-  &:active {
-    transform: scale(0.99);
-    filter: brightness(0.96);
-  }
-}
-
-// The projected tile selects render as the tile's value, not as a form row.
-app-calculator-tile ion-select {
-  width: 100%;
-  min-height: 0;
-  --padding-top: 0;
-  --padding-bottom: 0;
-  --padding-start: 0;
-  --padding-end: 0;
 }
 
 // ============================================
@@ -445,12 +656,14 @@ app-calculator-tile ion-select {
   justify-content: center;
   height: 100%;
   text-align: center;
-  color: var(--ink-3);
+  color: var(--accent);
 
   h2 {
-    margin: 0.7rem 0 0.25rem;
+    margin: 1rem 0 0.4rem;
     color: var(--ink);
-    font-size: 1.35rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   p {
@@ -461,7 +674,10 @@ app-calculator-tile ion-select {
   }
 
   ion-button {
-    margin-top: 20px;
+    min-height: 50px;
+    margin-top: 24px;
+    --padding-start: 24px;
+    --padding-end: 24px;
   }
 }
 
@@ -489,8 +705,36 @@ app-calculator-tile ion-select {
   }
 }
 
-// Guided flow controls. Scoped by the component host here so the local
-// stylesheet stays below Angular's per-component mobile budget.
+// The skeleton of a calculator screen: the result banner, then its cards.
+.calculator-skeleton {
+  ion-skeleton-text {
+    display: block;
+    width: 100%;
+    margin: 0 0 14px;
+  }
+
+  .sk-banner {
+    height: 76px;
+    border-radius: var(--radius-l);
+  }
+
+  .sk-title {
+    width: 38%;
+    height: 1.1rem;
+    margin: 28px 4px 12px;
+  }
+
+  .sk-group {
+    height: 204px;
+    border-radius: var(--radius-m);
+  }
+}
+
+// ============================================
+// GUIDED FLOW — one question at a time
+// ============================================
+// Scoped by the component host here so the local stylesheet stays below
+// Angular's per-component mobile budget.
 app-guided-form {
   .choices {
     display: grid;
@@ -498,83 +742,64 @@ app-guided-form {
     max-width: 620px;
   }
 
+  .choice {
+    box-shadow: var(--shadow);
+
+    &.compact {
+      min-height: 60px;
+      justify-content: center;
+    }
+  }
+
+  // A choice that carries a Fiche: the ⓘ sits where the radio mark would,
+  // and the mark gives it its place.
   .choice-row {
     position: relative;
 
     .choice {
-      padding-right: 54px;
+      padding-right: 92px;
+
+      &::after {
+        right: 56px;
+      }
     }
 
     app-info-sheet-button {
       position: absolute;
       top: 50%;
-      right: 6px;
+      right: 8px;
       transform: translateY(-50%);
     }
   }
 
-  .choice {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    width: 100%;
-    padding: 17px 18px;
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-m);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-
-    strong {
-      font-weight: 650;
-    }
-
-    span {
-      color: var(--ink-2);
-      font-size: 0.82rem;
-    }
-
-    &.compact {
-      min-height: 56px;
-      justify-content: center;
-    }
-  }
-
-  .choice.selected,
-  .pill.selected {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-
+  // The counter: a number worth reading from across the kitchen, between two
+  // round buttons a floured thumb cannot miss.
   .counter {
-    display: grid;
-    grid-template-columns: 64px minmax(120px, 210px) 64px;
-    gap: 10px;
-  }
-
-  .counter-button,
-  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 620px;
+    padding: 18px;
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-l);
     background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-weight: 650;
     box-shadow: var(--shadow);
-    cursor: pointer;
   }
 
   .counter-button {
-    min-height: 82px;
-    font-size: 1.75rem;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--surface-sunken);
+    color: var(--ink);
+    cursor: pointer;
 
     &:disabled {
-      color: var(--ink-3);
-      box-shadow: none;
-      opacity: 0.55;
+      opacity: 0.35;
       cursor: default;
     }
   }
@@ -583,19 +808,20 @@ app-guided-form {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-m);
-    background: var(--surface-sunken);
 
     strong {
       color: var(--ink);
-      font-size: 2rem;
+      font-family: var(--font-voice);
+      font-size: 4rem;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
     }
 
     span {
+      margin-top: 4px;
       color: var(--ink-2);
-      font-size: 0.78rem;
+      font-size: 0.82rem;
     }
   }
 
@@ -603,22 +829,33 @@ app-guided-form {
     display: flex;
     align-items: center;
     min-height: 36px;
-    margin: -12px 0 10px;
+    margin: -14px 0 12px;
     color: var(--ink-2);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
 
   .pill-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
     gap: 10px;
     max-width: 620px;
   }
 
   .pill {
-    min-height: 58px;
+    min-height: 60px;
+    border: 1.5px solid var(--hairline);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 650;
+    box-shadow: var(--shadow);
+    cursor: pointer;
 
     &.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
       color: var(--accent);
     }
   }
@@ -633,10 +870,10 @@ app-guided-form {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 48px;
-    padding: 0 18px;
+    min-height: 54px;
+    padding: 0 22px;
     border: 0;
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-full);
     font: inherit;
     font-weight: 650;
     cursor: pointer;
@@ -645,43 +882,62 @@ app-guided-form {
   .method-cta {
     width: 100%;
     max-width: 620px;
-    margin-top: 14px;
     background: var(--accent);
     color: var(--on-accent);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 32%, transparent);
   }
 
   .summary-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     max-width: 620px;
-    margin-top: 14px;
+    margin-top: 16px;
 
     .method-cta {
       flex: 1;
-      margin-top: 0;
     }
 
     app-dough-saver ion-button {
       margin: 0;
 
       &::part(native) {
-        width: 48px;
-        height: 48px;
-        border: 1px solid var(--hairline);
-        border-radius: var(--radius-m);
+        width: 54px;
+        height: 54px;
+        border: 1.5px solid var(--hairline);
+        border-radius: var(--radius-full);
         background: var(--surface);
         color: var(--ink);
       }
     }
   }
 
+  // The way forward stays under the thumb, whatever the height of the
+  // question above it.
   .step-navigation {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
     display: flex;
     gap: 12px;
     max-width: 620px;
+    margin: auto calc(var(--page-inset) * -1) calc(var(--page-inset) * -1);
+    padding: 20px var(--page-inset) var(--page-inset);
+    background: linear-gradient(
+      to top,
+      var(--bg) 70%,
+      color-mix(in srgb, var(--bg) 0%, transparent)
+    );
+
+    // The summary closes on its own action: nothing floats over it.
+    &.is-last {
+      position: static;
+      padding-top: 0;
+      background: none;
+    }
 
     .back {
+      padding-left: 14px;
       background: transparent;
       color: var(--ink-2);
 
@@ -691,9 +947,11 @@ app-guided-form {
     }
 
     .next {
+      min-width: 148px;
       margin-left: auto;
       background: var(--ink);
       color: var(--bg);
+      box-shadow: var(--shadow-float);
     }
   }
 }

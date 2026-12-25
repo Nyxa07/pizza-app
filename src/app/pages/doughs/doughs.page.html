@@ -36,6 +36,11 @@
             type="button"
             (click)="open(card.dough)"
           >
+            <!-- The hydration, stamped: what tells two doughs apart at a
+                 glance. Decorative — the line below already says it. -->
+            <span class="stamp num" aria-hidden="true">
+              {{ card.facts.hydrationPct | number: "1.0-0" }}<small>%</small>
+            </span>
             <span class="document-name">{{ card.dough.name }}</span>
             <span class="document-meta num">
               {{ card.facts.balls }}

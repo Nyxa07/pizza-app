@@ -39,14 +39,28 @@ $primitive-bone: #edeae4;
 $primitive-bone-soft: #aca69b;
 $primitive-bone-faint: #979083;
 
-// Accent — terracotta, the single warm accent of the food register
-$primitive-terracotta: #c14e2c;
+// Accent — terracotta, the single warm accent of the food register. Fired one
+// shade deeper than the v2 launch value so it clears AA as text on all three
+// light planes, the sunken one included.
+$primitive-terracotta: #b5451f;
 // The -bright and -wash-dark variants are dark-only; they were raised with the
 // dark neutrals (issue #85) so the accent keeps AA on the lifted surfaces.
 $primitive-terracotta-bright: #e8724a;
 $primitive-terracotta-wash-light: #f6e7e0;
 $primitive-terracotta-wash-dark: #3d2620;
 $primitive-espresso: #1a0f0a;
+
+// The result banner — an espresso slab that anchors every calculator screen.
+// It keeps its own ground in both appearances, so the figures it carries read
+// the same at noon and at midnight.
+$primitive-roast: #241c18;
+$primitive-roast-warm: #3a2a22;
+$primitive-crema: #f3ede4;
+$primitive-crema-soft: #c9bfb2;
+
+// The fridge — the one cool note, reserved for the cold rest.
+$primitive-slate: #4f7389;
+$primitive-slate-bright: #7fa6bd;
 
 // Functional colors, desaturated to sit quietly in the neutral chrome.
 // The -bright variants are dark-only (see the accent note above).
@@ -94,9 +108,22 @@ $primitive-negative-bright: #e5776b;
   --accent: #{$primitive-terracotta};
   --on-accent: #{$primitive-white};
   --accent-soft: #{$primitive-terracotta-wash-light};
+  --cold: #{$primitive-slate};
+  --hero: #{$primitive-roast};
+  --hero-warm: #{$primitive-roast-warm};
+  --on-hero: #{$primitive-crema};
+  --on-hero-2: #{$primitive-crema-soft};
   --shadow:
-    0 1px 2px rgba(#{rgb-triplet($primitive-ink)}, 0.05),
-    0 6px 20px rgba(#{rgb-triplet($primitive-ink)}, 0.07);
+    0 1px 2px rgba(#{rgb-triplet($primitive-ink)}, 0.04),
+    0 8px 24px rgba(#{rgb-triplet($primitive-ink)}, 0.06);
+  // A control that can be pressed sits one notch above the card carrying it.
+  --shadow-control:
+    0 1px 2px rgba(#{rgb-triplet($primitive-ink)}, 0.1),
+    0 0 0 1px rgba(#{rgb-triplet($primitive-ink)}, 0.04);
+  // Whatever floats over the page: the result banner, the main action.
+  --shadow-float:
+    0 2px 6px rgba(#{rgb-triplet($primitive-ink)}, 0.1),
+    0 14px 32px rgba(#{rgb-triplet($primitive-ink)}, 0.16);
 
   @include ion-color("primary", $primitive-terracotta, $primitive-white);
   @include ion-color("secondary", $primitive-ink, $primitive-paper);
@@ -122,7 +149,14 @@ $primitive-negative-bright: #e5776b;
   --accent: #{$primitive-terracotta-bright};
   --on-accent: #{$primitive-espresso};
   --accent-soft: #{$primitive-terracotta-wash-dark};
+  --cold: #{$primitive-slate-bright};
+  --hero: #{$primitive-night-raised};
+  --hero-warm: #{$primitive-terracotta-wash-dark};
+  --on-hero: #{$primitive-bone};
+  --on-hero-2: #{$primitive-bone-soft};
   --shadow: none;
+  --shadow-control: 0 0 0 1px #{$primitive-night-hairline};
+  --shadow-float: 0 12px 28px rgba(#{rgb-triplet($primitive-night-sunken)}, 0.7);
 
   @include ion-color(
     "primary",
@@ -146,11 +180,17 @@ $primitive-negative-bright: #e5776b;
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
 
-  // Shape
-  --radius-s: 10px;
-  --radius-m: 14px;
-  --radius-l: 16px;
+  // Shape — generous, soft corners; a control is always a full pill
+  --radius-s: 12px;
+  --radius-m: 18px;
+  --radius-l: 24px;
   --radius-full: 999px;
+
+  // Touch — the smallest box a finger is asked to hit
+  --tap: 44px;
+
+  // Motion — one easing for everything that moves
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   // Page layout
   --page-inset: 16px;

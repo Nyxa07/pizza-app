@@ -30,18 +30,21 @@
 
     <ion-content class="ion-padding">
       <form [formGroup]="form" (ngSubmit)="save()">
-        <ion-item>
+        <label class="text-field">
+          <span class="text-field__label">{{
+            "pages.doughs.nameLabel" | translate
+          }}</span>
           <ion-input
-            [label]="'pages.doughs.nameLabel' | translate"
-            labelPlacement="floating"
+            fill="solid"
             formControlName="name"
+            [attr.aria-label]="'pages.doughs.nameLabel' | translate"
             [errorText]="
               form.controls.name.errors?.['doughNameExists']
                 ? ('pages.doughs.nameExists' | translate)
                 : ('pages.doughs.nameRequired' | translate)
             "
           ></ion-input>
-        </ion-item>
+        </label>
       </form>
     </ion-content>
   </ng-template>

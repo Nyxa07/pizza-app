@@ -90,38 +90,35 @@ describe('SettingsPage', () => {
       .queryAll(By.css(selector))
       .map((el) => (el.nativeElement as HTMLElement).textContent?.trim() ?? '');
 
-  const saltOptionsOf = (fixture: ComponentFixture<SettingsPage>): string[] =>
-    textsOf(
-      fixture,
-      'ion-select[formControlName="saltRatio"] ion-select-option',
-    );
+  /** The salt Default as its row reads it, without the unit beside it. */
+  const saltReadingOf = (fixture: ComponentFixture<SettingsPage>): string => {
+    const reading = fixture.debugElement.query(
+      By.css('[data-testid="default-saltRatio"] .reading'),
+    ).nativeElement as HTMLElement;
+
+    return reading.firstChild?.textContent?.trim() ?? '';
+  };
 
   it('shows the actionable settings first and the legal notice last', async () => {
     const fixture = await renderIn(Locales.FR);
 
-    expect(textsOf(fixture, 'ion-list-header')).toEqual([
+    expect(textsOf(fixture, '.section-title')).toEqual([
       'Application',
       'Mes pâtes par défaut',
       'Informations légales',
     ]);
   });
 
-  it('writes every salt ratio with a French decimal comma', async () => {
+  it('writes the salt ratio with a French decimal comma', async () => {
     const fixture = await renderIn(Locales.FR);
 
-    const options = saltOptionsOf(fixture);
-
-    expect(options).toContain('2,8%');
-    expect(options.filter((option) => option.includes('.'))).toEqual([]);
+    expect(saltReadingOf(fixture)).toBe('2,8');
   });
 
   it('keeps the English decimal point for English users', async () => {
     const fixture = await renderIn(Locales.EN);
 
-    const options = saltOptionsOf(fixture);
-
-    expect(options).toContain('2.8%');
-    expect(options.filter((option) => option.includes(','))).toEqual([]);
+    expect(saltReadingOf(fixture)).toBe('2.8');
   });
 
   it('links to the public privacy policy in a new window', async () => {

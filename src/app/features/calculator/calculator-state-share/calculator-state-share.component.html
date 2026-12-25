@@ -21,22 +21,31 @@
     </ion-header>
     <ion-content class="ion-padding">
       <form [formGroup]="form">
-        <ion-list-header>{{
-          "calculator.share.form.titles.configuration" | translate
-        }}</ion-list-header>
-        <ion-list [lines]="'none'">
-          <ion-item>
-            <ion-toggle formControlName="withHelperDescriptions">
-              {{ "calculator.share.form.withHelperDescriptions" | translate }}
-            </ion-toggle>
-          </ion-item>
-
-          <ion-item>
-            <ion-toggle formControlName="onlyIngredients">
-              {{ "calculator.share.form.onlyIngredients" | translate }}
-            </ion-toggle>
-          </ion-item>
-        </ion-list>
+        <h2 class="section-title">
+          {{ "calculator.share.form.titles.configuration" | translate }}
+        </h2>
+        <div class="field-group">
+          <app-field-row
+            [label]="'calculator.share.form.withHelperDescriptions' | translate"
+          >
+            <ion-toggle
+              formControlName="withHelperDescriptions"
+              [attr.aria-label]="
+                'calculator.share.form.withHelperDescriptions' | translate
+              "
+            />
+          </app-field-row>
+          <app-field-row
+            [label]="'calculator.share.form.onlyIngredients' | translate"
+          >
+            <ion-toggle
+              formControlName="onlyIngredients"
+              [attr.aria-label]="
+                'calculator.share.form.onlyIngredients' | translate
+              "
+            />
+          </app-field-row>
+        </div>
       </form>
     </ion-content>
   </ng-template>

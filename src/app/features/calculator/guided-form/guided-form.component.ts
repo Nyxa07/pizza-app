@@ -9,7 +9,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
-import { ChevronLeft, ChevronRight, LucideAngularModule } from 'lucide-angular';
+import {
+  ChevronLeft,
+  ChevronRight,
+  LucideAngularModule,
+  Minus,
+  Plus,
+} from 'lucide-angular';
 
 import { DoughSaverComponent } from 'src/app/features/doughs/dough-saver/dough-saver.component';
 
@@ -112,6 +118,8 @@ export class GuidedFormComponent {
   protected readonly YeastType = YeastType;
   protected readonly ChevronLeft = ChevronLeft;
   protected readonly ChevronRight = ChevronRight;
+  protected readonly Minus = Minus;
+  protected readonly Plus = Plus;
 
   protected readonly draft$ = this.draft.draft$;
   /** The Guided draft resolved to a full input, saved as-is by the Dough saver. */

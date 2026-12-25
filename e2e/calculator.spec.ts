@@ -39,12 +39,12 @@ test.describe('Intermediate calculator', () => {
     await expect(page.locator('app-intermediate-form')).toBeVisible();
     await expect(page.locator('app-calculator-path-switch')).toBeVisible();
 
-    const sizeTile = page.locator('[data-testid="size-tile"]');
+    const sizeRow = page.locator('[data-testid="size-field"]');
     const ballWeight = page.locator('[data-testid="ball-weight"]');
     const before = await ballWeight.textContent();
 
-    // The + stepper of the size tile: one more centimetre, a heavier ball.
-    await sizeTile.locator('.ctrl button').nth(1).click();
+    // The + stepper of the size row: one more centimetre, a heavier ball.
+    await sizeRow.locator('.ctrl button').nth(1).click();
 
     await expect(ballWeight).not.toHaveText(before ?? '');
   });
@@ -73,9 +73,11 @@ test.describe('Intermediate calculator', () => {
 
       // A card that cannot fold its contents pushes them out of itself
       // instead — invisible from the viewport, glaring on the screen. Every
-      // framed block of the screen is checked, the style question included
-      // now that it is one of them (#107).
-      for (const card of root.querySelectorAll('app-calculator-tile, .field')) {
+      // card of the screen is checked, and every row inside it, the style
+      // question included (#107).
+      for (const card of root.querySelectorAll(
+        '.field-group, app-field-row, .field',
+      )) {
         const edge = card.getBoundingClientRect().right + 0.5;
         for (const element of card.querySelectorAll('*')) {
           if (element.getBoundingClientRect().right > edge) {
@@ -89,15 +91,15 @@ test.describe('Intermediate calculator', () => {
     expect(overflowing, 'everything stays inside its box').toEqual([]);
 
     // The size reads on a single line, unit included — as tall as the bare
-    // count in the tile beside it, not twice that.
+    // count in the row above it, not twice that.
     const heightOf = (selector: string): Promise<number> =>
       page
         .locator(selector)
         .first()
         .evaluate((element) => element.getBoundingClientRect().height);
 
-    expect(await heightOf('[data-testid="size-tile"] .reading')).toBeCloseTo(
-      await heightOf('app-calculator-tile .reading'),
+    expect(await heightOf('[data-testid="size-field"] .reading')).toBeCloseTo(
+      await heightOf('app-field-row .reading'),
       0,
     );
   });

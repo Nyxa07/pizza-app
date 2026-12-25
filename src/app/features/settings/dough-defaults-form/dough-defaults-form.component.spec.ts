@@ -47,15 +47,46 @@ describe('DoughDefaultsFormComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('offers the same hydration choices as the calculator (55% to 80%)', () => {
-    const options = fixture.debugElement.queryAll(
-      By.css('ion-select[formControlName="hydrationRatio"] ion-select-option'),
-    );
-    const values = options.map((option) => option.nativeElement.value);
+  const stepper = (
+    field: 'hydrationRatio' | 'saltRatio' | 'pizzaWeight',
+    direction: 'up' | 'down',
+  ): HTMLButtonElement =>
+    fixture.debugElement.queryAll(
+      By.css(`[data-testid="default-${field}"] .ctrl button`),
+    )[direction === 'up' ? 1 : 0].nativeElement as HTMLButtonElement;
 
-    expect(values[0]).toBe(0.55);
-    expect(values[values.length - 1]).toBe(0.8);
+  /** Presses a stepper until it disables itself, and says where it stopped. */
+  const stepToTheEnd = (direction: 'up' | 'down'): number => {
+    for (let press = 0; press < 100; press++) {
+      const button = stepper('hydrationRatio', direction);
+      if (button.disabled) {
+        break;
+      }
+      button.click();
+      fixture.detectChanges();
+    }
+
+    return component['form'].controls.hydrationRatio.value;
+  };
+
+  it('offers the same hydration range as the calculator (55% to 80%)', () => {
+    expect(stepToTheEnd('down')).toBe(0.55);
+    expect(stepToTheEnd('up')).toBe(0.8);
   });
+
+  it('stepping a Default updates the user Defaults', fakeAsync(() => {
+    const defaults = TestBed.inject(DoughDefaultsService);
+    const before = defaults.getDefaults().saltRatio;
+
+    stepper('saltRatio', 'up').click();
+    tick(250);
+
+    expect(defaults.getDefaults().saltRatio).toBeGreaterThan(before);
+    // A step is a user edit: it alone is persisted as an override.
+    expect(Object.keys(prefs.get('calculator:defaults') ?? {})).toEqual([
+      'saltRatio',
+    ]);
+  }));
 
   it('picking a value updates the user Defaults', fakeAsync(() => {
     const defaults = TestBed.inject(DoughDefaultsService);

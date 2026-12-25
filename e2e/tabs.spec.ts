@@ -25,13 +25,15 @@ test.describe('Primary tabs', () => {
 
     const visuals = page.locator('app-recipes-page img');
     await expect(visuals.first()).toBeVisible();
-    // Scroll the whole grid into view so the lazy-loaded visuals all decode.
-    await visuals.last().scrollIntoViewIfNeeded();
 
     const count = PIZZA_RECIPE_CATALOG.length;
     await expect(visuals).toHaveCount(count);
 
     for (let index = 0; index < count; index++) {
+      // The visuals are lazy-loaded: each one is brought on screen in turn,
+      // so that none depends on how far the browser loads ahead of a jump to
+      // the end of a list that keeps growing.
+      await visuals.nth(index).scrollIntoViewIfNeeded();
       // A missing or misnamed asset resolves to a zero-width image.
       await expect
         .poll(() =>

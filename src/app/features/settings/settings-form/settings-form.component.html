@@ -1,40 +1,33 @@
 <form [formGroup]="form">
-  <ion-list-header>{{
-    "settings.form.application.title" | translate
-  }}</ion-list-header>
-  <ion-list lines="none">
-    <ion-item>
-      <ion-select
+  <h2 class="section-title">
+    {{ "settings.form.application.title" | translate }}
+  </h2>
+  <div class="field-group">
+    <app-field-row
+      layout="stacked"
+      [label]="'settings.form.language.title' | translate"
+    >
+      <app-segmented
         formControlName="locale"
-        [cancelText]="'common.actions.cancel' | translate"
-        [okText]="'common.actions.ok' | translate"
-        [label]="'settings.form.language.title' | translate"
-      >
-        @for (locale of availableLocales; track locale) {
-          <ion-select-option [value]="locale.value">
-            {{ locale.translateKey | translate }}
-          </ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-select
+        [options]="availableLocales"
+        [ariaLabel]="'settings.form.language.title' | translate"
+      />
+    </app-field-row>
+    <app-field-row
+      layout="stacked"
+      [label]="'settings.form.appearance.select.title' | translate"
+    >
+      <app-segmented
         formControlName="appearance"
-        [cancelText]="'common.actions.cancel' | translate"
-        [okText]="'common.actions.ok' | translate"
-        [label]="'settings.form.appearance.select.title' | translate"
-      >
-        @for (appearance of availableAppearances; track appearance) {
-          <ion-select-option [value]="appearance.value">
-            {{ appearance.translateKey | translate }}
-          </ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-toggle formControlName="keepAwake" justify="space-between">{{
-        "settings.form.system.keepAwake.title" | translate
-      }}</ion-toggle>
-    </ion-item>
-  </ion-list>
+        [options]="availableAppearances"
+        [ariaLabel]="'settings.form.appearance.select.title' | translate"
+      />
+    </app-field-row>
+    <app-field-row [label]="'settings.form.system.keepAwake.title' | translate">
+      <ion-toggle
+        formControlName="keepAwake"
+        [attr.aria-label]="'settings.form.system.keepAwake.title' | translate"
+      />
+    </app-field-row>
+  </div>
 </form>

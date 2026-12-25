@@ -1,39 +1,41 @@
 @if (vm$ | async; as vm) {
   <app-calculator-livebar [facts]="vm.facts" />
 
-  <!-- 1. Pizza style — everything below adapts to it. -->
-  <section class="field">
-    <h2 class="field-label" id="intermediate-pizzaType">
-      {{ "calculator.intermediate.fields.pizzaType" | translate }}
-    </h2>
-    <p class="field-hint">
-      {{ "calculator.intermediate.hints.pizzaType" | translate }}
-    </p>
-    <div
-      class="choices"
-      role="radiogroup"
-      aria-labelledby="intermediate-pizzaType"
-    >
-      @for (pizzaType of pizzaTypes; track pizzaType.value) {
-        <button
-          type="button"
-          class="choice"
-          [class.selected]="vm.draft.pizzaType === pizzaType.value"
-          role="radio"
-          [attr.aria-checked]="vm.draft.pizzaType === pizzaType.value"
-          [attr.data-testid]="'pizza-type-' + pizzaType.value"
-          (click)="selectPizzaType(pizzaType.value)"
-        >
-          <strong>{{ pizzaType.label | translate }}</strong>
-          <span>{{ pizzaType.description | translate }}</span>
-        </button>
-      }
-    </div>
-  </section>
-
-  <div class="grid">
+  <!-- 1. The pizzas: the style first — everything below adapts to it. -->
+  <h2 class="section-title">
+    {{ "calculator.sections.pizzas" | translate }}
+  </h2>
+  <div class="field-group">
+    <section class="field">
+      <h3 class="field-label" id="intermediate-pizzaType">
+        {{ "calculator.intermediate.fields.pizzaType" | translate }}
+      </h3>
+      <p class="field-hint">
+        {{ "calculator.intermediate.hints.pizzaType" | translate }}
+      </p>
+      <div
+        class="choices"
+        role="radiogroup"
+        aria-labelledby="intermediate-pizzaType"
+      >
+        @for (pizzaType of pizzaTypes; track pizzaType.value) {
+          <button
+            type="button"
+            class="choice"
+            [class.selected]="vm.draft.pizzaType === pizzaType.value"
+            role="radio"
+            [attr.aria-checked]="vm.draft.pizzaType === pizzaType.value"
+            [attr.data-testid]="'pizza-type-' + pizzaType.value"
+            (click)="selectPizzaType(pizzaType.value)"
+          >
+            <strong>{{ pizzaType.label | translate }}</strong>
+            <span>{{ pizzaType.description | translate }}</span>
+          </button>
+        }
+      </div>
+    </section>
     <!-- 2. How many dough balls. -->
-    <app-calculator-tile
+    <app-field-row
       [label]="'calculator.intermediate.fields.balls' | translate"
       [value]="vm.draft.nbPizzas | number: '1.0-0'"
       [ariaLabel]="
@@ -46,12 +48,15 @@
       (stepDown)="step(vm, 'nbPizzas', -1)"
     />
     <!-- 3. The pizza size, and the ball weight it amounts to. -->
-    <app-calculator-tile
-      data-testid="size-tile"
+    <app-field-row
+      data-testid="size-field"
       [label]="'calculator.intermediate.fields.size' | translate"
       [value]="vm.draft.sizeCm | number: '1.0-0'"
       unit="cm"
-      [caption]="(vm.facts.ballWeight | number: '1.0-0') + ' g'"
+      [caption]="
+        'calculator.intermediate.sizeCaption'
+          | translate: { weight: (vm.facts.ballWeight | number: '1.0-0') }
+      "
       [ariaLabel]="
         'calculator.intermediate.a11y.size'
           | translate: { size: vm.draft.sizeCm }
@@ -63,49 +68,45 @@
     />
   </div>
 
-  <div class="grid">
+  <h2 class="section-title">
+    {{ "calculator.sections.dough" | translate }}
+  </h2>
+  <div class="field-group">
     <!-- 4. Direct or poolish — the preferment stays reachable here. -->
-    <app-calculator-tile
+    <app-field-row
+      layout="stacked"
       [label]="'calculator.intermediate.fields.doughType' | translate"
       [sheetId]="vm.methodSheetId"
     >
-      <ion-select
-        interface="action-sheet"
+      <app-segmented
+        [options]="doughTypes"
         [value]="vm.draft.doughType"
-        (ionChange)="onDoughType($event)"
-        [cancelText]="'common.actions.cancel' | translate"
-      >
-        @for (doughType of doughTypes; track doughType.value) {
-          <ion-select-option [value]="doughType.value">{{
-            doughType.label | translate
-          }}</ion-select-option>
-        }
-      </ion-select>
-    </app-calculator-tile>
+        [ariaLabel]="'calculator.intermediate.fields.doughType' | translate"
+        (valueChange)="onDoughType($event)"
+      />
+    </app-field-row>
     <!-- 5. The yeast in hand. -->
-    <app-calculator-tile
+    <app-field-row
+      layout="stacked"
       [label]="'calculator.intermediate.fields.yeastType' | translate"
       [sheetId]="InfoSheetId.YEASTS"
     >
-      <ion-select
-        interface="action-sheet"
+      <app-segmented
+        [options]="yeastTypes"
         [value]="vm.draft.yeastType"
-        (ionChange)="onYeastType($event)"
-        [cancelText]="'common.actions.cancel' | translate"
-      >
-        @for (yeastType of yeastTypes; track yeastType.value) {
-          <ion-select-option [value]="yeastType.value">{{
-            yeastType.label | translate
-          }}</ion-select-option>
-        }
-      </ion-select>
-    </app-calculator-tile>
+        [ariaLabel]="'calculator.intermediate.fields.yeastType' | translate"
+        (valueChange)="onYeastType($event)"
+      />
+    </app-field-row>
   </div>
 
-  <div class="grid">
+  <h2 class="section-title">
+    {{ "calculator.sections.time" | translate }}
+  </h2>
+  <div class="field-group">
     <!-- 6. One question: how long do you have? The engine owns the split. -->
-    <app-calculator-tile
-      data-testid="rest-tile"
+    <app-field-row
+      data-testid="rest-field"
       [label]="'calculator.intermediate.fields.restTime' | translate"
       [value]="vm.draft.globalRestTime | number: '1.0-0'"
       unit="h"
@@ -120,7 +121,7 @@
       (stepDown)="step(vm, 'globalRestTime', -1)"
     />
     <!-- 7. The kitchen, which sets the yeast dose. -->
-    <app-calculator-tile
+    <app-field-row
       [label]="'calculator.intermediate.fields.temperature' | translate"
       [value]="vm.draft.temperature | number: '1.0-0'"
       unit="°C"
@@ -130,20 +131,18 @@
       (stepUp)="step(vm, 'temperature', 1)"
       (stepDown)="step(vm, 'temperature', -1)"
     />
+    @if (vm.facts.restHours > 0) {
+      <app-calculator-timeline
+        [ambientHours]="vm.facts.ambientHours"
+        [coldHours]="vm.facts.coldHours"
+      />
+    }
   </div>
-
-  @if (vm.facts.restHours > 0) {
-    <app-calculator-timeline
-      class="timeline"
-      [ambientHours]="vm.facts.ambientHours"
-      [coldHours]="vm.facts.coldHours"
-    />
-  }
 
   <!-- What the path decided in the user's place, in plain sight. -->
   <section class="read-only">
     <h2>{{ "calculator.intermediate.readOnly.title" | translate }}</h2>
-    <dl class="fact-grid">
+    <dl class="ledger">
       <div>
         <dt>{{ "calculator.intermediate.readOnly.ballWeight" | translate }}</dt>
         <dd class="num" data-testid="ball-weight">

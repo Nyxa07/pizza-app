@@ -5,6 +5,13 @@
     "intermediate": "Intermediate",
     "expert": "Expert"
   },
+  "sections": {
+    "pizzas": "The pizzas",
+    "dough": "The dough",
+    "fermentation": "Fermentation",
+    "time": "Timing",
+    "fineTuning": "Fine tuning"
+  },
   "shared": {
     "tiles": {
       "increase": "Increase",
@@ -25,30 +32,33 @@
       }
     },
     "livebar": {
-      "split": "{flour}\u00a0g\u00a0Flour · {water}\u00a0g\u00a0Water · {salt}\u00a0g\u00a0Salt · {yeast}\u00a0g\u00a0Yeast"
+      "total": "Total dough"
     },
-    "cta": "Start — ready {day} at {time}"
+    "cta": {
+      "action": "Start the Method",
+      "ready": "Ready {day} at {time}"
+    }
   },
   "expert": {
     "tiles": {
       "balls": "Dough balls",
-      "weight": "Weight",
+      "weight": "Ball weight",
       "hydration": "Hydration",
       "poolishRatio": "Poolish ratio",
-      "ambientRest": "Ambient",
-      "coldRest": "Cold",
+      "ambientRest": "Ambient rest",
+      "coldRest": "Cold rest",
       "temperature": "Temperature",
       "pizzaType": "Pizza style",
       "doughType": "Dough type",
       "yeast": "Yeast",
       "salt": "Salt",
-      "flourStrength": "Flour (W)",
+      "flourStrength": "Flour strength (W)",
       "oliveOil": "Olive oil",
       "honey": "Honey"
     },
     "sizeCaption": "≈\u00a0{size}\u00a0cm",
     "advanced": {
-      "summary": "Advanced — salt {salt}% · W {w} · oil {oil}% · honey {honey}%"
+      "summary": "Salt {salt}% · W {w} · oil {oil}% · honey {honey}%"
     }
   },
   "intermediate": {
@@ -64,6 +74,7 @@
     "hints": {
       "pizzaType": "The style sets hydration, olive oil and the sizes on offer."
     },
+    "sizeCaption": "{weight}\u00a0g dough ball",
     "readOnly": {
       "title": "What we decided for you",
       "ballWeight": "Dough-ball weight",

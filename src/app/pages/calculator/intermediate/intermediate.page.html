@@ -33,14 +33,13 @@
     @if (isInitialized()) {
       <app-intermediate-form />
     } @else {
-      <!-- Loading skeleton: mirrors the livebar + style choices + tiles -->
-      <div class="loading-skeleton intermediate-skeleton">
-        <ion-skeleton-text animated class="sk-livebar" />
-        <div class="sk-grid">
-          @for (tile of [1, 2, 3, 4, 5, 6]; track tile) {
-            <ion-skeleton-text animated class="sk-tile" />
-          }
-        </div>
+      <!-- Loading skeleton: mirrors the result banner + cards of settings -->
+      <div class="loading-skeleton calculator-skeleton">
+        <ion-skeleton-text animated class="sk-banner" />
+        @for (group of [1, 2]; track group) {
+          <ion-skeleton-text animated class="sk-title" />
+          <ion-skeleton-text animated class="sk-group" />
+        }
       </div>
     }
   </div>

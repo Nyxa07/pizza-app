@@ -2,8 +2,6 @@ import { AsyncPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { IonSelect, IonSelectOption } from '@ionic/angular/standalone';
-
 import { TranslatePipe } from '@ngx-translate/core';
 import { map, Observable } from 'rxjs';
 
@@ -12,6 +10,11 @@ import { InfoSheetId } from 'src/app/features/sheets/enums/info-sheet-id.enum';
 import { InfoSheetButtonComponent } from 'src/app/features/sheets/info-sheet-button/info-sheet-button.component';
 import { PizzaType } from 'src/app/features/settings/enums/pizza-type.enum';
 import { NumberPipe } from 'src/app/shared/pipes/number.pipe';
+import { FieldRowComponent } from 'src/app/shared/ui/field-row.component';
+import {
+  SegmentedComponent,
+  type SegmentedOption,
+} from 'src/app/shared/ui/segmented.component';
 
 import { CalculatorPath } from '../enums/calculator-path.enum';
 import { DoughType } from '../enums/dough-type.enum';
@@ -24,7 +27,6 @@ import { CalculatorMethods } from '../method/calculator-methods.service';
 import { CalculatorCtaComponent } from '../parts/calculator-cta.component';
 import { CalculatorLivebarComponent } from '../parts/calculator-livebar.component';
 import { CalculatorMethodPreviewComponent } from '../parts/calculator-method-preview.component';
-import { CalculatorTileComponent } from '../parts/calculator-tile.component';
 import { CalculatorTimelineComponent } from '../parts/calculator-timeline.component';
 import { CalculatorPaths } from '../paths/calculator-paths.service';
 import { sizeRange } from '../pizza-format.model';
@@ -80,15 +82,14 @@ interface IntermediateVm {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AsyncPipe,
-    IonSelect,
-    IonSelectOption,
     TranslatePipe,
     NumberPipe,
     InfoSheetButtonComponent,
+    FieldRowComponent,
+    SegmentedComponent,
     CalculatorCtaComponent,
     CalculatorLivebarComponent,
     CalculatorMethodPreviewComponent,
-    CalculatorTileComponent,
     CalculatorTimelineComponent,
   ],
 })
@@ -113,12 +114,14 @@ export class IntermediateFormComponent {
     description: `calculator.guided.options.${type}`,
   }));
 
-  protected readonly doughTypes = Object.values(DoughType).map((type) => ({
-    value: type,
-    label: `calculator.enums.doughTypes.${type}`,
-  }));
+  protected readonly doughTypes: readonly SegmentedOption<DoughType>[] =
+    Object.values(DoughType).map((type) => ({
+      value: type,
+      label: `calculator.enums.doughTypes.${type}`,
+      testId: `dough-type-${type}`,
+    }));
 
-  protected readonly yeastTypes = [
+  protected readonly yeastTypes: readonly SegmentedOption<YeastType>[] = [
     {
       value: YeastType.DRY_ACTIVE,
       label: 'calculator.enums.yeastTypes.dryActive',
@@ -148,16 +151,16 @@ export class IntermediateFormComponent {
     this.state.update({ pizzaType });
   }
 
-  protected onDoughType(event: Event): void {
-    this.state.update({
-      doughType: (event as CustomEvent<{ value: DoughType }>).detail.value,
-    });
+  protected onDoughType(doughType: DoughType | null): void {
+    if (doughType) {
+      this.state.update({ doughType });
+    }
   }
 
-  protected onYeastType(event: Event): void {
-    this.state.update({
-      yeastType: (event as CustomEvent<{ value: YeastType }>).detail.value,
-    });
+  protected onYeastType(yeastType: YeastType | null): void {
+    if (yeastType) {
+      this.state.update({ yeastType });
+    }
   }
 
   protected step(

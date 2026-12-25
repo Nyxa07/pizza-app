@@ -5,83 +5,53 @@
   padding-bottom: 24px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  // The tiles read the width of their grid, not their own: below the point
-  // where a reading and its steppers stop fitting side by side, they all fold
-  // together rather than one at a time (#104).
-  container-type: inline-size;
-
-  + .grid {
-    margin-top: 10px;
-  }
-}
-
-// The style question: the block treatment of the shared tile, declared here
-// too so the question and the tiles below it can never drift apart (#107).
+// The style question opens the first card: a row of it like the settings
+// below, with the metrics of `app-field-row` — but answered by two
+// plain-language choices rather than by a control.
 .field {
-  margin: 0 0 10px;
-  padding: 12px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-m);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-
-  + .grid {
-    margin-top: 10px;
-  }
+  padding: 14px 16px 16px;
 }
 
 .field-label {
   margin: 0;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 550;
+  letter-spacing: 0;
+  line-height: 1.25;
+  color: var(--ink);
 }
 
 .field-hint {
-  margin: 4px 0 8px;
+  margin: 3px 0 12px;
   font-size: 0.78rem;
+  line-height: 1.4;
   color: var(--ink-2);
 }
 
 .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
+// A card inside a card drops one plane, the way the stepper of every row
+// below does: framed on the surface it sits on, a choice would otherwise read
+// as nothing but its hairline (#107).
 .choice {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-m);
-  // A card inside a card drops one plane, the way the − / + buttons of every
-  // tile below already do: framed, the choices would otherwise read as nothing
-  // but their hairline.
+  padding: 12px 48px 12px 14px;
   background: var(--surface-sunken);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
+  border-color: transparent;
 
   strong {
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 1.05rem;
   }
 
   span {
-    font-size: 0.75rem;
-    color: var(--ink-2);
+    font-size: 0.8rem;
+  }
+
+  &::after {
+    right: 14px;
   }
 
   &.selected {
@@ -89,32 +59,27 @@
     // Rebased on the sunken plane, and lifted to 12 %: the same wash reads
     // fainter over a darker base than it did over --surface. 12 % is the only
     // step where both the selected/carrier and selected/unselected gaps clear
-    // the 1.1 floor in both appearances (1.37 / 1.16 light, 1.12 / 1.15 dark).
+    // the 1.1 floor in both appearances.
     background: color-mix(in srgb, var(--accent) 12%, var(--surface-sunken));
   }
 }
 
-.timeline {
-  display: block;
-  margin: 14px 0 0;
-}
-
+// Read, not set: no card, a quiet panel on the page itself.
 .read-only {
-  margin: 14px 0 0;
-  padding: 12px;
-  border: 1px dashed var(--hairline);
+  margin: 26px 0 0;
+  padding: 16px 18px 12px;
   border-radius: var(--radius-m);
+  background: var(--surface-sunken);
 
   h2 {
-    margin: 0 0 8px;
-    font-family: var(--font-voice);
+    margin: 0 0 6px;
     font-style: italic;
     font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--ink-2);
+    font-size: 1.05rem;
+    color: var(--ink);
   }
 }
 
 .method {
-  margin: 16px 0 0;
+  margin: 26px 0 0;
 }

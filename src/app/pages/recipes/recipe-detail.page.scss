@@ -7,7 +7,7 @@
 .hero {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   margin: 0;
   background: var(--surface-sunken);
 
@@ -20,7 +20,8 @@
   figcaption {
     position: absolute;
     right: 10px;
-    bottom: 10px;
+    // Clear of the sheet that rises over the foot of the photo.
+    bottom: 36px;
     display: grid;
     gap: 2px;
     justify-items: end;
@@ -38,15 +39,19 @@
   }
 }
 
+// The text rises over the foot of the photo as a sheet of the page's paper.
 .body {
+  position: relative;
   display: grid;
-  gap: 22px;
+  gap: 24px;
   max-width: 760px;
-  margin: 0 auto;
+  margin: -26px auto 0;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--bg);
 }
 
 .recipe-heading {
-  margin-top: 20px;
+  margin-top: 24px;
 
   p {
     margin: 0 0 6px;
@@ -55,8 +60,10 @@
   h1 {
     margin: 0 0 9px;
     color: var(--ink);
-    font-size: clamp(2rem, 9vw, 3.1rem);
+    font-size: clamp(2.2rem, 10vw, 3.1rem);
+    font-weight: 600;
     line-height: 1;
+    letter-spacing: -0.025em;
   }
 
   span {
@@ -74,9 +81,11 @@
   box-shadow: var(--shadow);
 
   > div p {
-    margin: 0 0 4px;
+    margin: 0 0 5px;
     color: var(--ink-2);
-    font-size: 0.65rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -112,12 +121,18 @@
 
   dt {
     color: var(--ink-2);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   dd {
-    margin: 3px 0 0;
+    margin: 4px 0 0;
     color: var(--ink);
-    font-weight: 700;
+    font-family: var(--font-voice);
+    font-size: 1.3rem;
+    font-weight: 600;
   }
 }
 
@@ -135,14 +150,52 @@
   ul,
   ol {
     margin: 0;
-    padding-left: 1.25rem;
-    color: var(--ink-2);
+    padding: 0;
+    list-style: none;
+    color: var(--ink);
   }
 
   li {
-    margin-bottom: 10px;
-    padding-left: 4px;
+    position: relative;
+    margin-bottom: 12px;
     line-height: 1.5;
+  }
+
+  // What goes on the pizza: one accent dot per ingredient.
+  ul li {
+    padding-left: 20px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.62em;
+      left: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+    }
+  }
+
+  // How it is made: each gesture numbered in the serif voice.
+  ol {
+    counter-reset: step;
+  }
+
+  ol li {
+    padding-left: 34px;
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      position: absolute;
+      top: -0.12em;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--font-voice);
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
   }
 }
 
