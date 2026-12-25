@@ -1,4 +1,4 @@
-# Google Play metadata — Pizza Maker 2.0.3
+# Google Play metadata — Pizza Maker 2.1.0
 
 This directory is ready to import with Fastlane `supply` or copy into Google
 Play Console. The listing is maintained for every locale shipped by the app:
@@ -31,9 +31,9 @@ For a dark-appearance QA pass without replacing Store assets, set
 
 ## Release checklist
 
-- Package version: `2.0.3` (`versionCode` 22)
+- Package version: `2.1.0` (`versionCode` 23)
 - Listing locales: English (United States), French (France)
-- Release notes: `changelogs/22.txt`
+- Release notes: `changelogs/23.txt`
 - Phone screenshots: four per locale, PNG, 1080 × 1920 px
 - App bundle/signing and physical-device QA remain release operations; no
   signing material is stored in this metadata directory.
