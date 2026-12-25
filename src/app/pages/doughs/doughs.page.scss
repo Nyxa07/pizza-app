@@ -1,11 +1,12 @@
 .library {
   display: grid;
-  gap: 12px;
+  align-content: start;
+  gap: 10px;
   max-width: 720px;
   margin: 0 auto;
 
   .editorial-intro {
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 }
 
@@ -21,11 +22,13 @@
 }
 
 .open-document {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 3px;
   min-width: 0;
-  padding: 17px 8px 17px 18px;
+  padding: 14px 4px 14px 14px;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -34,21 +37,44 @@
   cursor: pointer;
 }
 
+.stamp {
+  display: grid;
+  grid-row: span 2;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: baseline;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-voice);
+  font-size: 1.15rem;
+  font-weight: 600;
+
+  small {
+    font-size: 0.68rem;
+  }
+}
+
 .document-name {
+  align-self: end;
   overflow: hidden;
   font-family: var(--font-voice);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .document-meta {
+  align-self: start;
   color: var(--ink-2);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .actions {
-  margin-right: 7px;
+  margin-right: 6px;
   color: var(--ink-2);
 }

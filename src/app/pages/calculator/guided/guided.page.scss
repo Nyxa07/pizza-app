@@ -1,3 +1,10 @@
+// The Guided form fills the screen, so its navigation can rest at the bottom
+// of it whatever the height of the question.
+.app-page-layout {
+  display: flex;
+  flex-direction: column;
+}
+
 .guided-skeleton {
   ion-skeleton-text {
     display: block;

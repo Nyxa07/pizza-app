@@ -6,13 +6,18 @@
 
 .document-header > p,
 .adjust > p {
+  margin: 0 4px;
   color: var(--ink-2);
-  font-size: 0.82rem;
-  line-height: 1.45;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .summary {
-  margin: 14px 0;
+  margin: 16px 0 26px;
+}
+
+.adjust > p {
+  margin-top: 10px;
 }
 
 .adjust {

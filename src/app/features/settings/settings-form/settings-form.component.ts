@@ -1,13 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import {
-  IonItem,
-  IonList,
-  IonListHeader,
-  IonSelect,
-  IonSelectOption,
-  IonToggle,
-} from '@ionic/angular/standalone';
+import { IonToggle } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Appearance } from '../enums/appearance.enum';
 import { Locales } from '../enums/locales.enum';
@@ -15,6 +8,11 @@ import { Locales } from '../enums/locales.enum';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime } from 'rxjs';
 import { KeepAwakeService } from 'src/app/features/settings/services/keep-awake.service';
+import { FieldRowComponent } from 'src/app/shared/ui/field-row.component';
+import {
+  SegmentedComponent,
+  type SegmentedOption,
+} from 'src/app/shared/ui/segmented.component';
 import { AppearanceService } from '../services/appearance.service';
 import { LocaleManagerService } from '../services/locale-manager.service';
 
@@ -24,14 +22,11 @@ import { LocaleManagerService } from '../services/locale-manager.service';
   styleUrls: ['./settings-form.component.scss'],
   standalone: true,
   imports: [
-    IonItem,
-    IonSelect,
-    IonSelectOption,
     TranslatePipe,
     ReactiveFormsModule,
     IonToggle,
-    IonList,
-    IonListHeader,
+    FieldRowComponent,
+    SegmentedComponent,
   ],
 })
 export class SettingsFormComponent {
@@ -40,19 +35,19 @@ export class SettingsFormComponent {
   private readonly keepAwakeService = inject(KeepAwakeService);
   private readonly appearanceService = inject(AppearanceService);
 
-  protected readonly availableLocales = Object.entries(Locales).map(
-    ([_, value]) => ({
-      translateKey: `settings.form.system.language.${value}`,
+  protected readonly availableLocales: readonly SegmentedOption<Locales>[] =
+    Object.values(Locales).map((value) => ({
       value,
-    }),
-  );
+      label: `settings.form.system.language.${value}`,
+      testId: `locale-${value}`,
+    }));
 
-  protected readonly availableAppearances = Object.values(Appearance).map(
-    (value) => ({
-      translateKey: `settings.form.appearance.select.${value}`,
+  protected readonly availableAppearances: readonly SegmentedOption<Appearance>[] =
+    Object.values(Appearance).map((value) => ({
       value,
-    }),
-  );
+      label: `settings.form.appearance.select.${value}`,
+      testId: `appearance-${value}`,
+    }));
 
   form = this.fb.group({
     locale: [this.localeManager.getLocale(), Validators.required],

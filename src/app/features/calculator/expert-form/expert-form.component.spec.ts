@@ -16,8 +16,11 @@ import { InfoSheetButtonComponent } from 'src/app/features/sheets/info-sheet-but
 import { Locales } from 'src/app/features/settings/enums/locales.enum';
 import { PrefsStorage } from 'src/app/shared/services/prefs-storage.service';
 import { FakePrefsStorage } from 'src/app/shared/testing/fake-prefs-storage';
+import { FieldRowComponent } from 'src/app/shared/ui/field-row.component';
 import enCalculator from 'src/assets/i18n/en/calculator.json';
+import enCommon from 'src/assets/i18n/en/common.json';
 import frCalculator from 'src/assets/i18n/fr/calculator.json';
+import frCommon from 'src/assets/i18n/fr/common.json';
 
 import { PizzaType } from 'src/app/features/settings/enums/pizza-type.enum';
 
@@ -27,7 +30,6 @@ import type { ICalculatorInput } from '../interfaces/calculator-input.interface'
 import { CalculatorPaths } from '../paths/calculator-paths.service';
 import type { PathDraft } from '../paths/path-draft.interface';
 import { ExpertFormComponent } from './expert-form.component';
-import { CalculatorTileComponent } from '../parts/calculator-tile.component';
 
 /**
  * The Expert screen (issue #71): a dense instrument over its own Draft,
@@ -39,10 +41,10 @@ describe('ExpertFormComponent', () => {
 
   const tile = (labelKey: string) =>
     fixture.debugElement
-      .queryAll(By.directive(CalculatorTileComponent))
+      .queryAll(By.directive(FieldRowComponent))
       .find(
         (t) =>
-          (t.componentInstance as CalculatorTileComponent).label() ===
+          (t.componentInstance as FieldRowComponent).label() ===
           `calculator.expert.tiles.${labelKey}`,
       );
 
@@ -56,17 +58,24 @@ describe('ExpertFormComponent', () => {
     (fixture.nativeElement as HTMLElement).querySelector('.livebar .total')!
       .textContent!;
 
-  const livebarSplit = (): string =>
-    (fixture.nativeElement as HTMLElement)
-      .querySelector('.livebar .split')!
-      .textContent!.trim();
+  /** The live bar's split, read cell by cell: `[name, quantity]`. */
+  const livebarSplit = (): [string, string][] =>
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.livebar .split > div',
+      ),
+    ).map((cell) => [
+      cell.querySelector('dt')!.textContent!.trim(),
+      cell.querySelector('dd')!.textContent!.trim(),
+    ]);
 
-  // Loading a catalog is opt-in: the other specs match tiles on their raw
+  // Loading a catalog is opt-in: the other specs match rows on their raw
   // translation keys, which is what an empty catalog renders.
   const speaks = (locale: Locales): void => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation(locale, {
       calculator: locale === Locales.FR ? frCalculator : enCalculator,
+      common: locale === Locales.FR ? frCommon : enCommon,
     });
     translate.use(locale);
     fixture.detectChanges();
@@ -76,14 +85,17 @@ describe('ExpertFormComponent', () => {
   // loose enough for whichever separators the locale-aware `number` pipe uses.
   const QUANTITY = '[\\d.,\\u00a0\\u202f ]+';
 
-  // A quantity never breaks away from its unit, nor the unit from what it
-  // weighs: the live bar may wrap, but only at the separators (#104).
-  const splitReads = (...ingredients: string[]): RegExp =>
-    new RegExp(
-      `^${ingredients
-        .map((name) => `${QUANTITY}\\u00a0g\\u00a0${name}`)
-        .join(' · ')}$`,
-    );
+  // A quantity never breaks away from its unit (#104).
+  const GRAMS = new RegExp(`^${QUANTITY}\\u00a0g$`);
+
+  const expectSplitToRead = (...ingredients: string[]): void => {
+    const split = livebarSplit();
+
+    expect(split.map(([name]) => name)).toEqual(ingredients);
+    for (const [name, quantity] of split) {
+      expect(quantity).withContext(name).toMatch(GRAMS);
+    }
+  };
 
   const renderedSheetIds = (): InfoSheetId[] =>
     fixture.debugElement
@@ -125,10 +137,10 @@ describe('ExpertFormComponent', () => {
     fixture.debugElement.query(By.css(`[data-testid="${testId}"]`));
 
   const weightTileText = (): string =>
-    tileByTestId('weight-tile').nativeElement.textContent as string;
+    tileByTestId('weight-field').nativeElement.textContent as string;
 
   const stepUpWeight = (): void => {
-    const buttons = tileByTestId('weight-tile').queryAll(
+    const buttons = tileByTestId('weight-field').queryAll(
       By.css('.ctrl button'),
     );
     (buttons[1].nativeElement as HTMLButtonElement).click();
@@ -136,12 +148,11 @@ describe('ExpertFormComponent', () => {
   };
 
   const choosePizzaType = (pizzaType: PizzaType): void => {
-    const select = tileByTestId('pizza-type-tile').query(By.css('ion-select'))
-      .nativeElement as HTMLIonSelectElement;
-    select.value = pizzaType;
-    select.dispatchEvent(
-      new CustomEvent('ionChange', { detail: { value: pizzaType } }),
-    );
+    (
+      tileByTestId('pizza-type-field').query(
+        By.css(`[data-testid="pizza-type-${pizzaType}"]`),
+      ).nativeElement as HTMLButtonElement
+    ).click();
     fixture.detectChanges();
   };
 
@@ -162,7 +173,7 @@ describe('ExpertFormComponent', () => {
     draftHolds({ pizzaType: PizzaType.NEAPOLITAN, pizzaWeight: 340 });
     expect(
       (
-        tileByTestId('weight-tile').componentInstance as CalculatorTileComponent
+        tileByTestId('weight-field').componentInstance as FieldRowComponent
       ).canStepUp(),
     )
       .withContext('top of the Neapolitan range')
@@ -171,7 +182,7 @@ describe('ExpertFormComponent', () => {
     draftHolds({ pizzaType: PizzaType.NEAPOLITAN, pizzaWeight: 220 });
     expect(
       (
-        tileByTestId('weight-tile').componentInstance as CalculatorTileComponent
+        tileByTestId('weight-field').componentInstance as FieldRowComponent
       ).canStepDown(),
     ).toBeFalse();
   });
@@ -206,20 +217,16 @@ describe('ExpertFormComponent', () => {
     expect(grams(after)).toBeGreaterThan(grams(before));
   });
 
-  it('units every live bar quantity and capitalises the ingredients (fr)', () => {
+  it('units every live bar quantity under its capitalised ingredient (fr)', () => {
     speaks(Locales.FR);
 
-    expect(livebarSplit()).toMatch(
-      splitReads('Farine', 'Eau', 'Sel', 'Levure'),
-    );
+    expectSplitToRead('Farine', 'Eau', 'Sel', 'Levure');
   });
 
-  it('units every live bar quantity and capitalises the ingredients (en)', () => {
+  it('units every live bar quantity under its capitalised ingredient (en)', () => {
     speaks(Locales.EN);
 
-    expect(livebarSplit()).toMatch(
-      splitReads('Flour', 'Water', 'Salt', 'Yeast'),
-    );
+    expectSplitToRead('Flour', 'Water', 'Salt', 'Yeast');
   });
 
   it('carries the ⓘ Fiches on the concept tiles', () => {

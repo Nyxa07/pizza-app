@@ -1,50 +1,36 @@
-<form [formGroup]="form">
-  <ion-list-header>{{
-    "settings.form.doughDefaults.title" | translate
-  }}</ion-list-header>
-  <ion-list lines="none">
-    <ion-item>
-      <ion-select
-        formControlName="hydrationRatio"
-        [cancelText]="'common.actions.cancel' | translate"
-        [okText]="'common.actions.ok' | translate"
-        [label]="'settings.form.doughDefaults.hydration' | translate"
-      >
-        @for (hydrationRatio of options.hydrationRatio; track hydrationRatio) {
-          <ion-select-option [value]="hydrationRatio">
-            {{ hydrationRatio * 100 | number: "1.0-0" }}%
-          </ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-select
-        formControlName="saltRatio"
-        [cancelText]="'common.actions.cancel' | translate"
-        [okText]="'common.actions.ok' | translate"
-        [label]="'settings.form.doughDefaults.salt' | translate"
-      >
-        @for (saltRatio of options.saltRatio; track saltRatio) {
-          <ion-select-option [value]="saltRatio">
-            {{ saltRatio * 100 | number: "1.1-1" }}%
-          </ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
-    <ion-item>
-      <ion-select
-        formControlName="pizzaWeight"
-        [cancelText]="'common.actions.cancel' | translate"
-        [okText]="'common.actions.ok' | translate"
-        [label]="'settings.form.doughDefaults.ballWeight' | translate"
-      >
-        @for (pizzaWeight of weightOptions; track pizzaWeight) {
-          <ion-select-option [value]="pizzaWeight">
-            {{ pizzaWeight | number: "1.0-0" }} g
-          </ion-select-option>
-        }
-      </ion-select>
-    </ion-item>
-  </ion-list>
-  <ion-note>{{ "settings.form.doughDefaults.hint" | translate }}</ion-note>
-</form>
+<h2 class="section-title">
+  {{ "settings.form.doughDefaults.title" | translate }}
+</h2>
+<div class="field-group">
+  <app-field-row
+    data-testid="default-hydrationRatio"
+    [label]="'settings.form.doughDefaults.hydration' | translate"
+    [value]="form.controls.hydrationRatio.value * 100 | number: '1.0-0'"
+    unit="%"
+    [canStepUp]="canStep('hydrationRatio', 1)"
+    [canStepDown]="canStep('hydrationRatio', -1)"
+    (stepUp)="step('hydrationRatio', 1)"
+    (stepDown)="step('hydrationRatio', -1)"
+  />
+  <app-field-row
+    data-testid="default-saltRatio"
+    [label]="'settings.form.doughDefaults.salt' | translate"
+    [value]="form.controls.saltRatio.value * 100 | number: '1.1-1'"
+    unit="%"
+    [canStepUp]="canStep('saltRatio', 1)"
+    [canStepDown]="canStep('saltRatio', -1)"
+    (stepUp)="step('saltRatio', 1)"
+    (stepDown)="step('saltRatio', -1)"
+  />
+  <app-field-row
+    data-testid="default-pizzaWeight"
+    [label]="'settings.form.doughDefaults.ballWeight' | translate"
+    [value]="form.controls.pizzaWeight.value | number: '1.0-0'"
+    unit="g"
+    [canStepUp]="canStep('pizzaWeight', 1)"
+    [canStepDown]="canStep('pizzaWeight', -1)"
+    (stepUp)="step('pizzaWeight', 1)"
+    (stepDown)="step('pizzaWeight', -1)"
+  />
+</div>
+<p class="field-note">{{ "settings.form.doughDefaults.hint" | translate }}</p>

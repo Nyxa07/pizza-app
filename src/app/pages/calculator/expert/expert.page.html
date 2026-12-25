@@ -33,14 +33,13 @@
     @if (isInitialized()) {
       <app-expert-form></app-expert-form>
     } @else {
-      <!-- Loading skeleton: mirrors the livebar + tile grid -->
-      <div class="loading-skeleton expert-skeleton">
-        <ion-skeleton-text animated class="sk-livebar" />
-        <div class="sk-grid">
-          @for (tile of [1, 2, 3, 4, 5, 6, 7, 8]; track tile) {
-            <ion-skeleton-text animated class="sk-tile" />
-          }
-        </div>
+      <!-- Loading skeleton: mirrors the result banner + cards of settings -->
+      <div class="loading-skeleton calculator-skeleton">
+        <ion-skeleton-text animated class="sk-banner" />
+        @for (group of [1, 2]; track group) {
+          <ion-skeleton-text animated class="sk-title" />
+          <ion-skeleton-text animated class="sk-group" />
+        }
       </div>
     }
   </div>

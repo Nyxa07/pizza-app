@@ -17,10 +17,10 @@ import { Locales } from 'src/app/features/settings/enums/locales.enum';
 import { PizzaType } from 'src/app/features/settings/enums/pizza-type.enum';
 import { PrefsStorage } from 'src/app/shared/services/prefs-storage.service';
 import { FakePrefsStorage } from 'src/app/shared/testing/fake-prefs-storage';
+import { FieldRowComponent } from 'src/app/shared/ui/field-row.component';
 import frCalculator from 'src/assets/i18n/fr/calculator.json';
 
 import { CalculatorPath } from '../enums/calculator-path.enum';
-import { CalculatorTileComponent } from '../parts/calculator-tile.component';
 import type { IIntermediateCalculatorDraft } from '../interfaces/intermediate-calculator-draft.interface';
 import { CalculatorPaths } from '../paths/calculator-paths.service';
 import type { PathDraft } from '../paths/path-draft.interface';
@@ -36,17 +36,17 @@ describe('IntermediateFormComponent', () => {
 
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
-  const tiles = (): CalculatorTileComponent[] =>
+  const tiles = (): FieldRowComponent[] =>
     fixture.debugElement
-      .queryAll(By.directive(CalculatorTileComponent))
-      .map((tile) => tile.componentInstance as CalculatorTileComponent);
+      .queryAll(By.directive(FieldRowComponent))
+      .map((tile) => tile.componentInstance as FieldRowComponent);
 
   const tile = (labelKey: string) =>
     fixture.debugElement
-      .queryAll(By.directive(CalculatorTileComponent))
+      .queryAll(By.directive(FieldRowComponent))
       .find(
         (candidate) =>
-          (candidate.componentInstance as CalculatorTileComponent).label() ===
+          (candidate.componentInstance as FieldRowComponent).label() ===
           `calculator.intermediate.fields.${labelKey}`,
       );
 
@@ -77,30 +77,12 @@ describe('IntermediateFormComponent', () => {
   const styleSection = (): HTMLElement =>
     host().querySelector('.choice')!.closest('section')!;
 
-  /**
-   * What makes a block read as a card on this screen — stated as what the eye
-   * sees, never as the token or the rule that produces it, so the technique
-   * can change without the test moving.
-   */
-  interface BlockTreatment {
-    border: string;
-    radius: string;
-    background: string;
-    shadow: string;
-  }
-
-  const blockTreatment = (element: Element): BlockTreatment => {
-    const style = getComputedStyle(element);
-    return {
-      border: `${style.borderTopWidth} ${style.borderTopStyle}`,
-      radius: style.borderTopLeftRadius,
-      background: style.backgroundColor,
-      shadow: style.boxShadow,
-    };
-  };
+  /** The card a block of the screen sits in. */
+  const cardOf = (element: Element): HTMLElement =>
+    element.closest<HTMLElement>('.field-group')!;
 
   const sizeTileText = (): string =>
-    host().querySelector('[data-testid="size-tile"]')!.textContent!;
+    host().querySelector('[data-testid="size-field"]')!.textContent!;
 
   const grams = (text: string): number => Number(text.replace(/\D/g, ''));
 
@@ -150,12 +132,12 @@ describe('IntermediateFormComponent', () => {
       'calculator.intermediate.fields.restTime',
       'calculator.intermediate.fields.temperature',
     ]);
-    // The style comes first, above the tiles, as plain-language choices.
+    // The style comes first, above the rows, as plain-language choices.
     expect(host().querySelector('[data-testid="pizza-type-neapolitan"]'))
       .withContext('style choices')
       .toBeTruthy();
-    // Every answer below the style is a tile of a two-column row: the rest
-    // slider that stood alone in a full-width block is gone (#120).
+    // Every answer below the style is a row of a card: the rest slider that
+    // stood alone in a full-width block is gone (#120).
     expect(host().querySelector('ion-range')).toBeNull();
   });
 
@@ -178,7 +160,10 @@ describe('IntermediateFormComponent', () => {
 
     expect(draft.snapshot().sizeCm).toBe(29);
     expect(textOf('ball-weight')).toContain('260');
-    expect(sizeTileText()).toContain('260');
+
+    // The size row says it too, in words — which takes a catalog to read.
+    speaksFrench();
+    expect(sizeTileText()).toContain('Pâton de 260');
   });
 
   it('re-seats both the size and the weight when the style changes', () => {
@@ -303,21 +288,24 @@ describe('IntermediateFormComponent', () => {
         .toBe(2);
     });
 
-    it('presents itself as a card, like every other block of the screen', () => {
-      const tile = host().querySelector('app-calculator-tile')!;
+    it('opens the card of the rows it governs, on their margins', () => {
+      const sizeRow = host().querySelector('[data-testid="size-field"]')!;
 
-      // Anchored on the shared tile, which frames itself: the style question
-      // is now the only block of the screen that is not one.
-      expect(blockTreatment(styleSection()))
-        .withContext('against the shared tile')
-        .toEqual(blockTreatment(tile));
-      expect(getComputedStyle(styleSection()).paddingTop)
-        .withContext('the inner spacing of a block')
-        .toBe(getComputedStyle(tile).paddingTop);
+      // The style decides the sizes on offer: the question and the rows it
+      // drives read as one block, not as a frame of its own above them.
+      expect(cardOf(styleSection()))
+        .withContext('one card for the style and its rows')
+        .toBe(cardOf(sizeRow));
+      expect(cardOf(styleSection()).firstElementChild)
+        .withContext('the style opens the card')
+        .toBe(styleSection());
+      expect(getComputedStyle(styleSection()).paddingLeft)
+        .withContext('the inner margin of a row')
+        .toBe(getComputedStyle(sizeRow).paddingLeft);
     });
 
     it('keeps each style card distinguishable from the block carrying it', () => {
-      const carrier = getComputedStyle(styleSection()).backgroundColor;
+      const carrier = getComputedStyle(cardOf(styleSection())).backgroundColor;
 
       for (const choice of Array.from(
         styleSection().querySelectorAll('.choice'),

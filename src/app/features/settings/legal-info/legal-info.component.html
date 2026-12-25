@@ -1,12 +1,13 @@
-<ion-list-header>{{ "settings.form.legal.title" | translate }}</ion-list-header>
-<ion-list lines="none">
-  <ion-item
+<h2 class="section-title">{{ "settings.form.legal.title" | translate }}</h2>
+<div class="field-group">
+  <a
+    class="link-row"
     data-testid="privacy-policy-link"
     [href]="privacyPolicyUrl"
     target="_blank"
     rel="noopener noreferrer"
-    detail="true"
   >
-    <ion-label>{{ "settings.form.legal.privacyPolicy" | translate }}</ion-label>
-  </ion-item>
-</ion-list>
+    <span>{{ "settings.form.legal.privacyPolicy" | translate }}</span>
+    <i-lucide [img]="ExternalLinkIcon" [size]="18" aria-hidden="true" />
+  </a>
+</div>

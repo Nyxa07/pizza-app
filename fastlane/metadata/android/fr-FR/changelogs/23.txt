@@ -1,0 +1,6 @@
+• Nouveau design : toute l’app adopte le style « carnet » des recettes, du calculateur aux réglages.
+• Formulaires repensés : réglages regroupés en cartes, boutons − / + avec appui long, choix en un geste.
+• Le résultat de la pâte reste visible en haut du calculateur.
+• Cinq nouvelles recettes : Marinara garnie, Pesto, La Régalade, Diavola et La gourmande.
+• Levure affichée avec deux décimales, partout.
+• Meilleure lisibilité en grandes polices et en mode sombre.

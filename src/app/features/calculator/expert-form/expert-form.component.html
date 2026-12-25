@@ -1,8 +1,24 @@
 @if (vm$ | async; as vm) {
   <app-calculator-livebar [facts]="vm.facts" />
 
-  <div class="grid">
-    <app-calculator-tile
+  <!-- 1. What is being made: the style, how many, how heavy. -->
+  <h2 class="section-title">
+    {{ "calculator.sections.pizzas" | translate }}
+  </h2>
+  <div class="field-group">
+    <app-field-row
+      data-testid="pizza-type-field"
+      layout="stacked"
+      [label]="'calculator.expert.tiles.pizzaType' | translate"
+    >
+      <app-segmented
+        [options]="pizzaTypes"
+        [value]="vm.input.pizzaType"
+        [ariaLabel]="'calculator.expert.tiles.pizzaType' | translate"
+        (valueChange)="onPizzaType(vm, $event)"
+      />
+    </app-field-row>
+    <app-field-row
       [label]="'calculator.expert.tiles.balls' | translate"
       [value]="vm.input.nbPizzas | number: '1.0-0'"
       [canStepUp]="canStep(vm, 'nbPizzas', 1)"
@@ -10,8 +26,8 @@
       (stepUp)="stepField(vm, 'nbPizzas', 1)"
       (stepDown)="stepField(vm, 'nbPizzas', -1)"
     />
-    <app-calculator-tile
-      data-testid="weight-tile"
+    <app-field-row
+      data-testid="weight-field"
       [label]="'calculator.expert.tiles.weight' | translate"
       [value]="vm.facts.ballWeight | number: '1.0-0'"
       unit="g"
@@ -24,18 +40,27 @@
       (stepUp)="stepField(vm, 'pizzaWeight', 1)"
       (stepDown)="stepField(vm, 'pizzaWeight', -1)"
     />
-    <app-calculator-tile
-      [label]="'calculator.expert.tiles.hydration' | translate"
-      [value]="vm.facts.hydrationPct | number: '1.0-0'"
-      unit="%"
-      [sheetId]="InfoSheetId.HYDRATION"
-      [canStepUp]="canStep(vm, 'hydrationRatio', 1)"
-      [canStepDown]="canStep(vm, 'hydrationRatio', -1)"
-      (stepUp)="stepField(vm, 'hydrationRatio', 1)"
-      (stepDown)="stepField(vm, 'hydrationRatio', -1)"
-    />
+  </div>
+
+  <!-- 2. The dough itself: its method, its water, its yeast. -->
+  <h2 class="section-title">
+    {{ "calculator.sections.dough" | translate }}
+  </h2>
+  <div class="field-group">
+    <app-field-row
+      layout="stacked"
+      [label]="'calculator.expert.tiles.doughType' | translate"
+      [sheetId]="vm.methodSheetId"
+    >
+      <app-segmented
+        [options]="doughTypes"
+        [value]="vm.input.doughType"
+        [ariaLabel]="'calculator.expert.tiles.doughType' | translate"
+        (valueChange)="onDoughType($event)"
+      />
+    </app-field-row>
     @if (vm.isPoolish) {
-      <app-calculator-tile
+      <app-field-row
         [label]="'calculator.expert.tiles.poolishRatio' | translate"
         [value]="vm.poolishRatioPct | number: '1.0-0'"
         unit="%"
@@ -46,27 +71,55 @@
         (stepDown)="stepField(vm, 'poolishRatio', -1)"
       />
     }
-    <app-calculator-tile
+    <app-field-row
+      [label]="'calculator.expert.tiles.hydration' | translate"
+      [value]="vm.facts.hydrationPct | number: '1.0-0'"
+      unit="%"
+      [sheetId]="InfoSheetId.HYDRATION"
+      [canStepUp]="canStep(vm, 'hydrationRatio', 1)"
+      [canStepDown]="canStep(vm, 'hydrationRatio', -1)"
+      (stepUp)="stepField(vm, 'hydrationRatio', 1)"
+      (stepDown)="stepField(vm, 'hydrationRatio', -1)"
+    />
+    <app-field-row
+      layout="stacked"
+      [label]="'calculator.expert.tiles.yeast' | translate"
+      [sheetId]="InfoSheetId.YEASTS"
+    >
+      <app-segmented
+        [options]="yeastTypes"
+        [value]="vm.input.yeastType"
+        [ariaLabel]="'calculator.expert.tiles.yeast' | translate"
+        (valueChange)="onYeastType($event)"
+      />
+    </app-field-row>
+  </div>
+
+  <!-- 3. Time and temperature, and the timeline they draw. -->
+  <h2 class="section-title">
+    {{ "calculator.sections.fermentation" | translate }}
+    <app-info-sheet-button [sheetId]="InfoSheetId.REST" />
+  </h2>
+  <div class="field-group">
+    <app-field-row
       [label]="'calculator.expert.tiles.ambientRest' | translate"
       [value]="vm.facts.ambientHours | number: '1.0-0'"
       unit="h"
-      [sheetId]="InfoSheetId.REST"
       [canStepUp]="canStep(vm, 'rtRestTime', 1)"
       [canStepDown]="canStep(vm, 'rtRestTime', -1)"
       (stepUp)="stepRest(vm, 'rtRestTime', 1)"
       (stepDown)="stepRest(vm, 'rtRestTime', -1)"
     />
-    <app-calculator-tile
+    <app-field-row
       [label]="'calculator.expert.tiles.coldRest' | translate"
       [value]="vm.facts.coldHours | number: '1.0-0'"
       unit="h"
-      [sheetId]="InfoSheetId.REST"
       [canStepUp]="canStep(vm, 'coldRestTime', 1)"
       [canStepDown]="canStep(vm, 'coldRestTime', -1)"
       (stepUp)="stepRest(vm, 'coldRestTime', 1)"
       (stepDown)="stepRest(vm, 'coldRestTime', -1)"
     />
-    <app-calculator-tile
+    <app-field-row
       [label]="'calculator.expert.tiles.temperature' | translate"
       [value]="vm.input.temperature | number: '1.0-0'"
       unit="°C"
@@ -76,85 +129,39 @@
       (stepUp)="stepField(vm, 'temperature', 1)"
       (stepDown)="stepField(vm, 'temperature', -1)"
     />
-    <app-calculator-tile
-      data-testid="pizza-type-tile"
-      [label]="'calculator.expert.tiles.pizzaType' | translate"
-    >
-      <ion-select
-        interface="action-sheet"
-        [value]="vm.input.pizzaType"
-        (ionChange)="onPizzaType(vm, $event)"
-        [cancelText]="'common.actions.cancel' | translate"
-      >
-        @for (pizzaType of pizzaTypes; track pizzaType.value) {
-          <ion-select-option [value]="pizzaType.value">{{
-            pizzaType.label | translate
-          }}</ion-select-option>
-        }
-      </ion-select>
-    </app-calculator-tile>
-    <app-calculator-tile
-      [label]="'calculator.expert.tiles.doughType' | translate"
-      [sheetId]="vm.methodSheetId"
-    >
-      <ion-select
-        interface="action-sheet"
-        [value]="vm.input.doughType"
-        (ionChange)="onDoughType($event)"
-        [cancelText]="'common.actions.cancel' | translate"
-      >
-        @for (doughType of doughTypes; track doughType.value) {
-          <ion-select-option [value]="doughType.value">{{
-            doughType.label | translate
-          }}</ion-select-option>
-        }
-      </ion-select>
-    </app-calculator-tile>
-    <app-calculator-tile
-      [label]="'calculator.expert.tiles.yeast' | translate"
-      [sheetId]="InfoSheetId.YEASTS"
-    >
-      <ion-select
-        interface="action-sheet"
-        [value]="vm.input.yeastType"
-        (ionChange)="onYeastType($event)"
-        [cancelText]="'common.actions.cancel' | translate"
-      >
-        @for (yeastType of yeastTypes; track yeastType.value) {
-          <ion-select-option [value]="yeastType.value">{{
-            yeastType.label | translate
-          }}</ion-select-option>
-        }
-      </ion-select>
-    </app-calculator-tile>
+    @if (vm.facts.restHours > 0) {
+      <app-calculator-timeline
+        [ambientHours]="vm.facts.ambientHours"
+        [coldHours]="vm.facts.coldHours"
+      />
+    }
   </div>
 
-  @if (vm.facts.restHours > 0) {
-    <app-calculator-timeline
-      class="timeline"
-      [ambientHours]="vm.facts.ambientHours"
-      [coldHours]="vm.facts.coldHours"
-    />
-  }
-
-  <details class="advanced">
+  <!-- 4. The fine tuning, folded until asked for. -->
+  <details class="advanced field-group">
     <summary>
-      <span class="adv-toggle num">
-        {{
-          "calculator.expert.advanced.summary"
-            | translate
-              : {
-                  salt: (vm.input.saltRatio * 100 | number: "1.1-1"),
-                  w: (vm.input.flourStrength | number: "1.0-0"),
-                  oil: ((vm.input.oliveOilRatio ?? 0) * 100 | number: "1.0-1"),
-                  honey: (vm.input.honeyRatio * 100 | number: "1.1-1"),
-                }
-        }}
-        <span class="caret" aria-hidden="true">▾</span>
-      </span>
+      <span class="adv-title">{{
+        "calculator.sections.fineTuning" | translate
+      }}</span>
+      <span class="adv-summary num">{{
+        "calculator.expert.advanced.summary"
+          | translate
+            : {
+                salt: (vm.input.saltRatio * 100 | number: "1.1-1"),
+                w: (vm.input.flourStrength | number: "1.0-0"),
+                oil: ((vm.input.oliveOilRatio ?? 0) * 100 | number: "1.0-1"),
+                honey: (vm.input.honeyRatio * 100 | number: "1.1-1"),
+              }
+      }}</span>
+      <i-lucide
+        class="caret"
+        [img]="ChevronDownIcon"
+        [size]="20"
+        aria-hidden="true"
+      />
     </summary>
-    <div class="grid adv-grid">
-      <app-calculator-tile
+    <div class="adv-rows">
+      <app-field-row
         [label]="'calculator.expert.tiles.salt' | translate"
         [value]="vm.input.saltRatio * 100 | number: '1.1-1'"
         unit="%"
@@ -163,7 +170,7 @@
         (stepUp)="stepField(vm, 'saltRatio', 1)"
         (stepDown)="stepField(vm, 'saltRatio', -1)"
       />
-      <app-calculator-tile
+      <app-field-row
         [label]="'calculator.expert.tiles.flourStrength' | translate"
         [value]="vm.input.flourStrength | number: '1.0-0'"
         [canStepUp]="canStep(vm, 'flourStrength', 1)"
@@ -171,7 +178,7 @@
         (stepUp)="stepField(vm, 'flourStrength', 1)"
         (stepDown)="stepField(vm, 'flourStrength', -1)"
       />
-      <app-calculator-tile
+      <app-field-row
         [label]="'calculator.expert.tiles.oliveOil' | translate"
         [value]="(vm.input.oliveOilRatio ?? 0) * 100 | number: '1.0-1'"
         unit="%"
@@ -180,7 +187,7 @@
         (stepUp)="stepField(vm, 'oliveOilRatio', 1)"
         (stepDown)="stepField(vm, 'oliveOilRatio', -1)"
       />
-      <app-calculator-tile
+      <app-field-row
         [label]="'calculator.expert.tiles.honey' | translate"
         [value]="vm.input.honeyRatio * 100 | number: '1.1-1'"
         unit="%"

@@ -13,9 +13,6 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
-  IonItem,
-  IonList,
-  IonListHeader,
   IonModal,
   IonTitle,
   IonToggle,
@@ -28,6 +25,7 @@ import { LucideAngularModule, Share2Icon } from 'lucide-angular';
 
 import type { IMethod } from 'src/app/features/method/interfaces/method.interface';
 import { MethodTextService } from 'src/app/features/method/services/method-text.service';
+import { FieldRowComponent } from 'src/app/shared/ui/field-row.component';
 
 @Component({
   selector: 'app-calculator-state-share',
@@ -39,9 +37,6 @@ import { MethodTextService } from 'src/app/features/method/services/method-text.
     IonButtons,
     IonContent,
     IonHeader,
-    IonItem,
-    IonList,
-    IonListHeader,
     IonModal,
     IonTitle,
     IonToggle,
@@ -49,6 +44,7 @@ import { MethodTextService } from 'src/app/features/method/services/method-text.
     ReactiveFormsModule,
     TranslatePipe,
     LucideAngularModule,
+    FieldRowComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

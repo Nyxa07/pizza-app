@@ -202,9 +202,10 @@ describe('Design token contrast', () => {
   });
 
   describe('light appearance', () => {
-    // Issue #85 is dark-only. Light already ships below AA on --ink-3 and on
-    // --accent over --bg, so the same budget cannot be asserted here; this is
-    // a value lock against collateral drift, not a contrast measurement.
+    // Issue #85 is dark-only. Light still ships below AA on --ink-3, so the
+    // same budget cannot be asserted here; this is a value lock against
+    // collateral drift, not a contrast measurement. The accent is the one
+    // exception: it was deepened to read as text on every light plane.
     const EXPECTED: Readonly<Record<SemanticToken, string>> = {
       '--bg': '#f6f4f0',
       '--surface': '#ffffff',
@@ -213,7 +214,7 @@ describe('Design token contrast', () => {
       '--ink-2': '#6f6a62',
       '--ink-3': '#a39d93',
       '--hairline': '#e6e2db',
-      '--accent': '#c14e2c',
+      '--accent': '#b5451f',
       '--on-accent': '#ffffff',
       '--accent-soft': '#f6e7e0',
     };
@@ -227,6 +228,14 @@ describe('Design token contrast', () => {
     for (const token of SEMANTIC_TOKENS) {
       it(`leaves ${token} untouched`, () => {
         expect(tokens[token]).toBe(EXPECTED[token]);
+      });
+    }
+
+    for (const plane of ['--bg', '--surface', '--surface-sunken'] as const) {
+      it(`renders --accent on ${plane} at AA`, () => {
+        expect(
+          contrastRatio(tokens['--accent'], tokens[plane]),
+        ).toBeGreaterThanOrEqual(4.5);
       });
     }
   });

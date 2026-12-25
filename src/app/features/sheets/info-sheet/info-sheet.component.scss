@@ -1,8 +1,15 @@
+.fiche {
+  padding: 6px 4px 12px;
+}
+
 .fiche__title {
   margin: 0;
   font-weight: 600;
-  font-size: 1.35rem;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .fiche__subtitle {
@@ -20,8 +27,8 @@
 }
 
 .fiche__tip {
-  margin-top: 1.1rem;
-  padding: 0.85rem 1rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
   background: var(--accent-soft);
   border-radius: var(--radius-m);
 
@@ -39,7 +46,7 @@
   font-family: var(--font-voice);
   font-style: italic;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 .fiche__tip-label {
@@ -58,5 +65,5 @@
   margin-top: 0.4rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.4rem;
 }

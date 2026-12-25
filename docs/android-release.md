@@ -23,8 +23,8 @@ Android and Google Play use two version values from
 
 ```groovy
 defaultConfig {
-    versionCode 22
-    versionName "2.0.3"
+    versionCode 23
+    versionName "2.1.0"
 }
 ```
 
@@ -40,7 +40,7 @@ Before building a new AAB:
 3. Update the visible project version:
 
    ```bash
-   npm version 2.0.4 --no-git-tag-version
+   npm version 2.1.1 --no-git-tag-version
    ```
 
    This updates `package.json` and `package-lock.json`.
@@ -48,8 +48,8 @@ Before building a new AAB:
 4. Update both Android values in `android/app/build.gradle`:
 
    ```groovy
-   versionCode 23
-   versionName "2.0.4"
+   versionCode 24
+   versionName "2.1.1"
    ```
 
 The version in `package.json` is kept in sync for project consistency, but
@@ -142,7 +142,7 @@ uninstalling first would discard the user's saved doughs.
 | -------------- | -------------------- | ------------------------ |
 | Application ID | `com.pizzamaker.app` | `com.pizzamaker.app.dev` |
 | Launcher name  | Pizza Maker          | Pizza Maker Dev          |
-| Version name   | `2.0.3`              | `2.0.3-dev.<build>`      |
+| Version name   | `2.1.0`              | `2.1.0-dev.<build>`      |
 
 Both install side by side, each with its own storage. The name override lives in
 `android/app/src/devRelease/res/values/strings.xml`, a build-type source set, so
@@ -175,6 +175,19 @@ the APK through the same `make android-apk-dev` target and attaches it to a
 GitHub prerelease tagged `dev-<run number>`. The repository is public, so the
 asset downloads from a phone browser without authentication. Only the five most
 recent `dev-*` releases are kept.
+
+The same workflow builds the release AAB on request, for a machine without the
+Android toolchain. Dispatch it with the `artifact` input set to `release-aab`:
+
+```bash
+gh workflow run ci.yml --ref <branch> -f artifact=release-aab
+```
+
+Once lint and tests pass, the run executes `make android-bundle-release` and
+attaches `pizza-maker-<versionName>-<versionCode>.aab` as a workflow artifact,
+kept for seven days. Such a run publishes no development prerelease. Download
+the artifact from the run page or with `gh run download <run id>`, then follow
+[Deploy through Google Play](#deploy-through-google-play).
 
 The workflow requires four repository secrets:
 

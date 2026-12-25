@@ -1,0 +1,6 @@
+• New design: the whole app adopts the notebook style of the recipes, from the calculator to settings.
+• Redesigned forms: settings grouped in cards, − / + buttons with press-and-hold, one-tap choices.
+• The dough result stays visible at the top of the calculator.
+• Five new recipes: Dressed marinara, Pesto, La Régalade, Diavola and The indulgent one.
+• Yeast shown with two decimals everywhere.
+• Better readability with large fonts and in dark mode.

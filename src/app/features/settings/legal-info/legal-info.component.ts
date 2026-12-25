@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import {
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-} from '@ionic/angular/standalone';
-
 import { TranslatePipe } from '@ngx-translate/core';
+import { ExternalLinkIcon, LucideAngularModule } from 'lucide-angular';
 
 /**
  * The legal footer of the Settings screen (issue #96): the store-required way
@@ -19,9 +13,10 @@ import { TranslatePipe } from '@ngx-translate/core';
   templateUrl: './legal-info.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonItem, IonLabel, IonList, IonListHeader, TranslatePipe],
+  imports: [LucideAngularModule, TranslatePipe],
 })
 export class LegalInfoComponent {
+  protected readonly ExternalLinkIcon = ExternalLinkIcon;
   protected readonly privacyPolicyUrl =
     'https://nyxa07.github.io/pizza-app/privacy/';
 }
